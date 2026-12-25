@@ -270,6 +270,14 @@ const Lang = (() => {
     return fold(a) === fold(t) ? 'accent' : 'wrong';
   }
 
-  return { POS, build, lookup, tokenize, sentences, grade, conjugate, norm, size: () => entries.length };
+  /* 品詞名・活用の説明（日本語）を英語にする */
+  const GRAM = { 限定詞: 'determiner', 前置詞: 'preposition', 接続詞: 'conjunction', 代名詞: 'pronoun', 副詞: 'adverb', 形容詞: 'adjective', 男性名詞: 'masculine noun', 女性名詞: 'feminine noun', 固有名詞: 'proper noun', 名詞: 'noun', 動詞: 'verb', 間投詞: 'interjection', 表現: 'expression',
+    直説法現在: 'present', 半過去: 'imperfect', 単純未来: 'future', 条件法現在: 'conditional', 接続法現在: 'subjunctive', 単純過去: 'simple past', 過去分詞: 'past participle', 現在分詞: 'present participle',
+    女性形: 'feminine', 男性形: 'masculine', 複数形: 'plural', 変化形: 'inflected form', 母音の前の省略形: 'shortened form before a vowel' };
+  const gramRe = new RegExp(Object.keys(GRAM).sort((a, b) => b.length - a.length).join('|'), 'g');
+  const gramEn = s => s.replace(/([\d/]+)人称(単数|複数)/g, (_, p, n) => p.replace(/\d/g, d => ['1st', '2nd', '3rd'][d - 1]) + ' person ' + (n === '単数' ? 'singular' : 'plural'))
+    .replace(/・複数/g, ' plural').replace(/（/g, ' (').replace(/）/g, ')').replace(/ ／ /g, ' / ').replace(/[・、]/g, ', ').replace(gramRe, w => GRAM[w]);
+
+  return { POS, gramEn, build, lookup, tokenize, sentences, grade, conjugate, norm, size: () => entries.length };
 })();
 if (typeof module !== 'undefined') module.exports = Lang;

@@ -23,11 +23,19 @@
   const DAY = 864e5;
   const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const midnight = (plus = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + plus); return d.getTime(); };
-  const jaDate = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}月${d.getDate()}日`; };
+  /* 画面の言葉。T(日本語, 英語) をその場に並べて書く。保存や報告に使う値（品詞名・種類など）は日本語のまま持ち、表示するときに gram() などで直す */
+  const T = (ja, en) => settings.lang === 'en' ? en : ja;
+  const gram = s => T(s, Lang.gramEn(s));
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const dots = a => a.filter(Boolean).join(T('・', ' · '));
+  const srcName = s => T(s, { やさしい百科: 'Easy encyclopedia', 内蔵の読み物: 'Built-in story' }[s] || s);
+  const mdDate = t => { const d = new Date(t); return isNaN(d) ? '' : T(`${d.getMonth() + 1}月${d.getDate()}日`, d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); };
 
   /* ---------- 状態 ---------- */
   let cards = store.get('cards', []);
-  let settings = { topic: 'mix', off: [], ...store.get('settings', {}) };   // off = 「いろいろ」に入れない分野
+  // off = 「いろいろ」に入れない分野。lang は、前から使っている人は日本語のまま、初めての人はブラウザの言語に合わせる
+  let settings = { topic: 'mix', off: [], lang: store.get('progress', null) || /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en', ...store.get('settings', {}) };
+  store.set('settings', settings);
   let progress = store.get('progress', {});           // { id, para }
   let readIds = store.get('read', []);
   let streak = store.get('streak', { n: 0, last: '' });
@@ -35,7 +43,7 @@
   let articles = [], art = null, para = 0, notice = '';
   const LOCAL = LOCAL_ARTICLES.map(a => ({ id: a.id, local: true, title: a.title, source: a.source, paras: a.paragraphs.map(p => p.fr), tr: a.paragraphs }));
 
-  const saveCards = () => { if (!store.set('cards', cards)) alert('ブラウザの保存領域がいっぱいで、単語を保存できませんでした。'); header(); };
+  const saveCards = () => { if (!store.set('cards', cards)) alert(T('ブラウザの保存領域がいっぱいで、単語を保存できませんでした。', 'The word could not be saved because this browser is out of storage space.')); header(); };
   const dueCards = () => cards.filter(c => c.due <= Date.now());
   const keepLast = (o, n) => Object.fromEntries(Object.entries(o).slice(-n));
 
@@ -180,8 +188,8 @@
     await all;
     if (!alive()) return;
     loading = false;
-    if (!articles.length) { articles = LOCAL; notice = '記事を取得できませんでした。内蔵の読み物を表示しています。'; }
-    else if (fail.length) notice = `${[...new Set(fail)].join('、')} の記事は取得できませんでした。`;
+    if (!articles.length) { articles = LOCAL; notice = () => T('記事を取得できませんでした。内蔵の読み物を表示しています。', 'Could not load any articles. Showing the built-in stories instead.'); }
+    else if (fail.length) notice = () => T(`${[...new Set(fail)].join('、')} の記事は取得できませんでした。`, `Could not load articles from ${[...new Set(fail)].join(', ')}.`);
     if (listing) listView();
   }
 
@@ -271,19 +279,19 @@
 
   /* ---------- 英日の対訳表示（どの画面でも共通） ---------- */
   const two = (en, ja, mt = {}) => h('dl', { class: 'two' },
-    h('dt', { class: 'en', 'aria-label': '英語' }, '英'), h('dd', { lang: 'en' }, en || '訳が見つかりませんでした', mt.en ? h('span', { class: 'mt', lang: 'ja' }, ' 機械翻訳') : ''),
-    h('dt', { class: 'ja', 'aria-label': '日本語' }, '日'), h('dd', { lang: 'ja' }, ja || '訳が見つかりませんでした', mt.ja ? h('span', { class: 'mt' }, ' 機械翻訳') : ''));
+    h('dt', { class: 'en', 'aria-label': T('英語', 'English') }, T('英', 'EN')), h('dd', { lang: 'en' }, en || T('訳が見つかりませんでした', 'No translation found'), mt.en ? h('span', { class: 'mt', lang: settings.lang }, T(' 機械翻訳', ' machine translation')) : ''),
+    h('dt', { class: 'ja', 'aria-label': T('日本語', 'Japanese') }, T('日', 'JA')), h('dd', { lang: 'ja' }, ja || T('訳が見つかりませんでした', 'No translation found'), mt.ja ? h('span', { class: 'mt', lang: settings.lang }, T(' 機械翻訳', ' machine translation')) : ''));
   const posName = e => e.posName ?? Lang.POS[e.pos] ?? '';
   const enText = e => e.pos === 'v' ? 'to ' + e.en : e.en;
 
   /* ---------- 上の帯 ---------- */
-  const todayText = () => `きょう保存した単語 ${cards.filter(c => dayKey(c.added) === dayKey()).length}`;
+  const todayText = () => T('きょう保存した単語 ', 'Saved today: ') + cards.filter(c => dayKey(c.added) === dayKey()).length;
   function header() {
     if ($('today')) $('today').textContent = todayText();
     const n = dueCards().length;
     $('due').textContent = n || ''; $('count').textContent = cards.length || '';
     const alive = streak.last === dayKey() || streak.last === dayKey(midnight(-1));
-    $('streak').textContent = alive && streak.n ? `連続 ${streak.n} 日` : '';
+    $('streak').textContent = alive && streak.n ? T(`連続 ${streak.n} 日`, `${streak.n}-day streak`) : '';
   }
   function markDone() {
     if (streak.last === dayKey()) return;
@@ -306,21 +314,23 @@
     }));
   }
   /* ---------- 記事の一覧 ---------- */
-  let listing = false;
-  const topicName = id => TOPICS.find(t => t.id === id)?.name || '';
+  let listing = false, screen = () => {};   // screen = いまの画面を描き直す関数（言語を変えたとき用）
+  const tName = t => t ? T(t.name, t.en) : '', topicName = id => tName(TOPICS.find(t => t.id === id));
+  const langButton = () => { const to = T('en', 'ja'); return h('button', { class: 'rep', type: 'button', lang: to, onclick: () => setLang(to) }, T('English', '日本語')); };
   function listView() {
-    closePop(); art = null; listing = true;
+    closePop(); art = null; listing = true; screen = listView;
     const chip = (id, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(settings.topic === id), onclick: () => { settings.topic = id; store.set('settings', settings); load(); } }, name);
-    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '分野' }, chip('mix', 'いろいろ'), TOPICS.map(t => chip(t.id, t.name)));
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': T('分野', 'Topics') }, chip('mix', T('いろいろ', 'Mix')), TOPICS.map(t => chip(t.id, tName(t))));
     const mix = settings.topic === 'mix';
     const row = a => h('button', { class: 'row', type: 'button', onclick: () => { art = a; go(0); } },
       h('span', { class: 't' }, mix && a.topic && h('small', { class: 'topic' }, topicName(a.topic)), h('strong', { lang: 'fr' }, a.title),
-        h('small', {}, [a.source, a.date && jaDate(a.date), a.paras.length > 2 ? `${a.paras.length}段落` : '要約のみ', readIds.includes(a.id) && '読了'].filter(Boolean).join('・'))));
-    const warn = notice && h('p', { class: 'warn', role: 'status' }, notice), local = articles === LOCAL;
+        h('small', {}, dots([srcName(a.source), a.date && mdDate(a.date), a.paras.length > 2 ? T(`${a.paras.length}段落`, pl(a.paras.length, 'paragraph')) : T('要約のみ', 'summary only'), readIds.includes(a.id) && T('読了', 'finished')]))));
+    const warn = notice && h('p', { class: 'warn', role: 'status' }, notice()), local = articles === LOCAL;
     $('view').replaceChildren(...[chips, local && warn,
       articles.length > 0 && h('div', { class: 'list' }, articles.map(row)),
-      loading ? h('p', { class: 'note', role: 'status' }, articles.length ? '続きを読み込んでいます…' : '記事を読み込んでいます…') : !local && warn,
-      !loading && h('button', { class: 'btn', type: 'button', onclick: () => load(true) }, '最新の記事を取り直す')].filter(Boolean));
+      loading ? h('p', { class: 'note', role: 'status' }, articles.length ? T('続きを読み込んでいます…', 'Loading more…') : T('記事を読み込んでいます…', 'Loading articles…')) : !local && warn,
+      !loading && h('button', { class: 'btn', type: 'button', onclick: () => load(true) }, T('最新の記事を取り直す', 'Reload articles')),
+      !loading && h('div', { class: 'reprow' }, langButton())].filter(Boolean));
     const on = chips.querySelector('[aria-pressed=true]');       // スマホでは横に流れるので、選んだ分野が見える位置へ
     if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 60;
   }
@@ -331,49 +341,49 @@
   function go(p) { para = p; reader(); window.scrollTo(0, 0); $('view').focus({ preventScroll: true }); }
 
   function reader() {
-    closePop(); listing = false;
+    closePop(); listing = false; screen = reader;
     progress = { id: art.id, para }; store.set('progress', progress);
     const n = art.paras.length, end = para >= n;
     const pick = h('button', { class: 'pick', type: 'button', onclick: () => { listView(); window.scrollTo(0, 0); } },
-      h('span', { class: 'go' }, '← 記事の一覧'), h('span', {}, [art.source, art.date && jaDate(art.date)].filter(Boolean).join('・')));
-    const kids = [pick, notice && h('p', { class: 'warn', role: 'status' }, notice),
+      h('span', { class: 'go' }, T('← 記事の一覧', '← All articles')), h('span', {}, dots([srcName(art.source), art.date && mdDate(art.date)])));
+    const kids = [pick, notice && h('p', { class: 'warn', role: 'status' }, notice()),
       h('div', { class: 'bar' }, h('i', { style: `width:${Math.min(para + 1, n) / n * 100}%` })),
-      h('div', { class: 'pos' }, h('span', {}, end ? '読み終わりました' : `${para + 1} / ${n} 段落`), h('span', { id: 'today' }, todayText())),
+      h('div', { class: 'pos' }, h('span', {}, end ? T('読み終わりました', 'Finished') : T(`${para + 1} / ${n} 段落`, `Paragraph ${para + 1} of ${n}`)), h('span', { id: 'today' }, todayText())),
       frText(art.title, 'h1', '')];
     if (end) {
       markDone();
       if (!readIds.includes(art.id)) { readIds = [...readIds, art.id].slice(-300); store.set('read', readIds); }
       const due = dueCards().length, next = articles[(articles.indexOf(art) + 1) % articles.length];
       kids.push(h('div', { class: 'para' },
-        h('p', { style: 'margin-top:0' }, due ? `復習する単語が ${due} 語あります。` : 'いま復習する単語はありません。'),
+        h('p', { style: 'margin-top:0' }, due ? T(`復習する単語が ${due} 語あります。`, `You have ${pl(due, 'word')} to review.`) : T('いま復習する単語はありません。', 'You have no words to review right now.')),
         h('div', { class: 'act', style: 'flex-wrap:wrap;margin-bottom:12px' },
-          due > 0 && h('button', { class: 'btn main', type: 'button', onclick: startReview }, '復習する'),
-          h('button', { class: 'btn' + (due ? '' : ' main'), type: 'button', onclick: () => { art = next; go(0); } }, '次の記事を読む'))));
+          due > 0 && h('button', { class: 'btn main', type: 'button', onclick: startReview }, T('復習する', 'Review')),
+          h('button', { class: 'btn' + (due ? '' : ' main'), type: 'button', onclick: () => { art = next; go(0); } }, T('次の記事を読む', 'Next article')))));
     } else {
       const box = h('div', { class: 'ptr', 'aria-live': 'polite', hidden: true });
       const i = para, a = art;
       const btn = h('button', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
-        if (!box.hidden) { box.hidden = true; btn.textContent = 'この段落の訳を見る'; btn.setAttribute('aria-expanded', 'false'); return; }
-        box.hidden = false; btn.textContent = '訳を閉じる'; btn.setAttribute('aria-expanded', 'true');
+        if (!box.hidden) { box.hidden = true; btn.textContent = T('この段落の訳を見る', 'Show translation'); btn.setAttribute('aria-expanded', 'false'); return; }
+        box.hidden = false; btn.textContent = T('訳を閉じる', 'Hide translation'); btn.setAttribute('aria-expanded', 'true');
         if (box.dataset.ok) return;
-        box.replaceChildren(h('span', { class: 'note' }, '翻訳しています…'));
+        box.replaceChildren(h('span', { class: 'note' }, T('翻訳しています…', 'Translating…')));
         try {
           const t = await translatePara(a, i);
-          box.replaceChildren(two(t.en, t.ja), t.mt ? h('span', { class: 'mt' }, '機械翻訳（MyMemory）です。不自然な訳や誤訳が混じることがあります。') : '',
+          box.replaceChildren(two(t.en, t.ja), t.mt ? h('span', { class: 'mt' }, T('機械翻訳（MyMemory）です。不自然な訳や誤訳が混じることがあります。', 'Machine translation (MyMemory). It may contain mistakes or unnatural wording.')) : '',
             h('div', { class: 'reprow' }, reportButton(() => ({ kind: '段落', art: a, fr: a.paras[i], items: [{ en: t.en, ja: t.ja, source: t.mt ? '機械翻訳' : '内蔵の読み物' }] }))));
           box.dataset.ok = '1';
         } catch (e) {
-          const g = l => h('a', { href: `https://translate.google.com/?sl=fr&tl=${l}&op=translate&text=${encodeURIComponent(a.paras[i])}`, target: '_blank', rel: 'noopener noreferrer' }, l === 'en' ? '英語' : '日本語');
-          box.replaceChildren(h('span', { class: 'note' }, e instanceof QuotaError ? 'きょうの無料翻訳の上限に達しました。' : '翻訳を取得できませんでした。', 'Google 翻訳で開く: ', g('en'), ' ／ ', g('ja')));
+          const g = l => h('a', { href: `https://translate.google.com/?sl=fr&tl=${l}&op=translate&text=${encodeURIComponent(a.paras[i])}`, target: '_blank', rel: 'noopener noreferrer' }, l === 'en' ? T('英語', 'English') : T('日本語', 'Japanese'));
+          box.replaceChildren(h('span', { class: 'note' }, e instanceof QuotaError ? T('きょうの無料翻訳の上限に達しました。', "Today's free translation limit has been reached. ") : T('翻訳を取得できませんでした。', 'Could not get a translation. '), T('Google 翻訳で開く: ', 'Open in Google Translate: '), g('en'), T(' ／ ', ' / '), g('ja')));
         }
-      } }, 'この段落の訳を見る');
-      kids.push(!cards.length && h('p', { class: 'note', style: 'margin:0 0 12px' }, '単語をタップすると、英語と日本語の訳が出ます。'),
+      } }, T('この段落の訳を見る', 'Show translation'));
+      kids.push(!cards.length && h('p', { class: 'note', style: 'margin:0 0 12px' }, T('単語をタップすると、英語と日本語の訳が出ます。', 'Tap a word to see its meaning in English and Japanese.')),
         h('div', { class: 'para' }, frText(art.paras[para], 'p', 'fr'),
-        h('div', { class: 'foot' }, btn, art.url && h('a', { href: art.url, target: '_blank', rel: 'noopener noreferrer' }, '元の記事')), box));
+        h('div', { class: 'foot' }, btn, art.url && h('a', { href: art.url, target: '_blank', rel: 'noopener noreferrer' }, T('元の記事', 'Original article'))), box));
     }
     kids.push(h('div', { class: 'nav' }, h('div', {},
-      h('button', { class: 'btn', type: 'button', disabled: para === 0, onclick: () => go(para - 1) }, '前へ'),
-      !end && h('button', { class: 'btn main wide', type: 'button', onclick: () => go(para + 1) }, para === n - 1 ? '読み終える' : '次の段落'))));
+      h('button', { class: 'btn', type: 'button', disabled: para === 0, onclick: () => go(para - 1) }, T('前へ', 'Previous')),
+      !end && h('button', { class: 'btn main wide', type: 'button', onclick: () => go(para + 1) }, para === n - 1 ? T('読み終える', 'Finish') : T('次の段落', 'Next paragraph')))));
     $('view').replaceChildren(...kids.filter(Boolean));
   }
 
@@ -415,16 +425,16 @@
     closePop();
     const seq = ++popSeq;
     popWord = el; el.classList.add('on'); pop.hidden = false;
-    const x = h('button', { class: 'x', type: 'button', 'aria-label': '閉じる', onclick: () => closePop(true) }, '×');
+    const x = h('button', { class: 'x', type: 'button', 'aria-label': T('閉じる', 'Close'), onclick: () => closePop(true) }, '×');
     let list = Lang.lookup(t.s);
     if (!list.length) {
-      pop.replaceChildren(h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, t.s)), h('p', { class: 'form' }, '調べています…'), x);
+      pop.replaceChildren(h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, t.s)), h('p', { class: 'form' }, T('調べています…', 'Looking it up…')), x);
       placePop();
       try { list = [await lookupOnline(t.s)]; }
       catch (e) {
         if (seq !== popSeq) return;
         pop.replaceChildren(h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, t.s)),
-          h('p', { class: 'form' }, e instanceof QuotaError ? 'きょうの無料翻訳の上限に達したため、訳を取得できませんでした。' : '訳を取得できませんでした。通信状況を確認してください。'), x);
+          h('p', { class: 'form' }, e instanceof QuotaError ? T('きょうの無料翻訳の上限に達したため、訳を取得できませんでした。', "No translation available: today's free limit has been reached.") : T('訳を取得できませんでした。通信状況を確認してください。', 'Could not get a translation. Please check your connection.')), x);
         return placePop();
       }
       if (seq !== popSeq) return;
@@ -435,12 +445,12 @@
       const block = (e, i) => {
         const has = cardOf(e);
         return h('div', { class: i ? 'alt' : '' },
-          h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, e.lemma), h('span', { class: 'pos-tag' }, posName(e))),
-          (e.note || Lang.norm(t.s).toLowerCase() !== e.lemma.toLowerCase()) && h('p', { class: 'form' }, h('i', { lang: 'fr' }, t.s), e.note ? '：' + e.note : ''),
+          h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, e.lemma), h('span', { class: 'pos-tag' }, gram(posName(e)))),
+          (e.note || Lang.norm(t.s).toLowerCase() !== e.lemma.toLowerCase()) && h('p', { class: 'form' }, h('i', { lang: 'fr' }, t.s), e.note ? T('：', ': ') + gram(e.note) : ''),
           two(enText(e), e.ja, e.mt),
-          h('div', { class: 'save' }, h('span', { role: 'status' }, has ? (isNew ? '単語帳に保存しました' : '単語帳にあります') : ''),
-            has ? h('button', { type: 'button', onclick: () => { cards = cards.filter(c => c !== has); saveCards(); markSaved(); draw(); } }, isNew ? '取り消す' : '単語帳から外す')
-              : h('button', { type: 'button', onclick: () => { addCard(e, t, text); isNew = true; markSaved(); draw(); } }, list.length > 1 ? 'この意味を保存' : '保存する')));
+          h('div', { class: 'save' }, h('span', { role: 'status' }, has ? (isNew ? T('単語帳に保存しました', 'Saved to your words') : T('単語帳にあります', 'In your words')) : ''),
+            has ? h('button', { type: 'button', onclick: () => { cards = cards.filter(c => c !== has); saveCards(); markSaved(); draw(); } }, isNew ? T('取り消す', 'Undo') : T('単語帳から外す', 'Remove'))
+              : h('button', { type: 'button', onclick: () => { addCard(e, t, text); isNew = true; markSaved(); draw(); } }, list.length > 1 ? T('この意味を保存', 'Save this meaning') : T('保存する', 'Save'))));
       };
       pop.replaceChildren(...list.map(block), h('div', { class: 'reprow' }, reportButton(() => ({ kind: '単語', art, fr: t.s, ctx: sentenceAt(text, t.at),
         items: list.map(e => ({ lemma: e.lemma, pos: posName(e), en: enText(e), ja: e.ja, mt: e.mt, source: sourceOf(e) })) }))), x);
@@ -457,26 +467,27 @@
   const back = () => { if (art) go(para); else { listView(); window.scrollTo(0, 0); } };
   let queue = [], total = 0, firstOk = 0, missed = new Set();
   function startReview() {
-    closePop(); listing = false; if ($('dlg').open) $('dlg').close();
+    closePop(); listing = false; screen = startReview; if ($('dlg').open) $('dlg').close();
     queue = dueCards().sort((a, b) => a.due - b.due); total = queue.length; firstOk = 0; missed = new Set();
     if (total) return quiz();
     const next = cards.length ? Math.min(...cards.map(c => c.due)) : 0;
-    $('view').replaceChildren(h('h1', {}, 'いま復習する単語はありません'),
-      h('p', {}, next ? `次の復習は ${jaDate(next)} です。` : '記事の単語をタップすると、ここで復習できるようになります。'),
-      h('button', { class: 'btn main', type: 'button', onclick: back }, '記事に戻る'));
+    $('view').replaceChildren(h('h1', {}, T('いま復習する単語はありません', 'No words to review right now')),
+      h('p', {}, next ? T(`次の復習は ${mdDate(next)} です。`, `Your next review is on ${mdDate(next)}.`) : T('記事の単語をタップすると、ここで復習できるようになります。', 'Tap words in an article and you can review them here.')),
+      h('button', { class: 'btn main', type: 'button', onclick: back }, T('記事に戻る', 'Back to the articles')));
   }
   function context(c, reveal) {
     if (!c.ctx) return null;
     const w = c.ctx.slice(c.at, c.at + c.len);
-    return h('p', { class: 'ctx', lang: 'fr' }, c.ctx.slice(0, c.at), reveal ? h('b', {}, w) : h('b', { 'aria-label': '空欄' }, '＿'.repeat(Math.max(2, Math.ceil(w.length / 2)))), c.ctx.slice(c.at + c.len));
+    return h('p', { class: 'ctx', lang: 'fr' }, c.ctx.slice(0, c.at), reveal ? h('b', {}, w) : h('b', { 'aria-label': T('空欄', 'blank') }, '＿'.repeat(Math.max(2, Math.ceil(w.length / 2)))), c.ctx.slice(c.at + c.len));
   }
   function quiz() {
     if (!queue.length) return reviewDone();
+    screen = quiz;
     const c = queue[0], left = queue.length;
-    const input = h('input', { type: 'text', lang: 'fr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'フランス語（辞書に載っている形）', placeholder: 'フランス語で（辞書に載っている形）' });
+    const input = h('input', { type: 'text', lang: 'fr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': T('フランス語（辞書に載っている形）', 'French (dictionary form)'), placeholder: T('フランス語で（辞書に載っている形）', 'In French (dictionary form)') });
     const acc = h('div', { class: 'acc' }, [...'éèêëàâçîïôùûœ'].map(ch => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => { input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end'); input.focus(); } }, ch)));
     const out = h('div', { 'aria-live': 'polite' });
-    const act = h('div', { class: 'act' }, h('button', { class: 'btn main wide', type: 'submit' }, '答え合わせ'), h('button', { class: 'btn', type: 'button', onclick: () => check('') }, 'わからない'));
+    const act = h('div', { class: 'act' }, h('button', { class: 'btn main wide', type: 'submit' }, T('答え合わせ', 'Check')), h('button', { class: 'btn', type: 'button', onclick: () => check('') }, T('わからない', "I don't know")));
     const form = h('form', { class: 'quiz', onsubmit: e => { e.preventDefault(); if (input.value.trim()) check(input.value); } }, two(c.en, c.ja, c.mt), context(c, false), input, acc, act, out);
     function check(ans) {
       const g = Lang.grade(ans, c.fr);
@@ -486,28 +497,28 @@
       saveCards();
       input.disabled = true; acc.hidden = true; act.hidden = true;
       form.querySelector('.ctx')?.replaceWith(context(c, true));
-      const next = h('button', { class: 'btn main wide', type: 'button', onclick: quiz }, queue.length ? '次へ' : '結果を見る');
+      const next = h('button', { class: 'btn main wide', type: 'button', onclick: quiz }, queue.length ? T('次へ', 'Next') : T('結果を見る', 'See results'));
       out.replaceChildren(h('div', { class: 'res' },
-        h('p', { class: g === 'wrong' ? 'bad' : 'good' }, { exact: '正解です', accent: '正解です（アクセント記号に注意）', wrong: ans ? '不正解です。あとでもう一度出ます' : 'あとでもう一度出ます' }[g]),
-        h('p', {}, h('span', { class: 'lemma', lang: 'fr' }, c.fr), ' ', h('span', { class: 'pos-tag' }, c.pos)),
+        h('p', { class: g === 'wrong' ? 'bad' : 'good' }, { exact: T('正解です', 'Correct'), accent: T('正解です（アクセント記号に注意）', 'Correct (watch the accents)'), wrong: ans ? T('不正解です。あとでもう一度出ます', 'Not quite. This word will come up again') : T('あとでもう一度出ます', 'This word will come up again') }[g]),
+        h('p', {}, h('span', { class: 'lemma', lang: 'fr' }, c.fr), ' ', h('span', { class: 'pos-tag' }, gram(c.pos))),
         h('div', { class: 'act' }, next), h('div', { class: 'reprow' }, reportButton(() => cardAbout(c)))));
       next.focus();
     }
     $('view').replaceChildren(h('div', { class: 'bar' }, h('i', { style: `width:${(total - left) / total * 100}%` })),
-      h('div', { class: 'pos' }, h('span', {}, `残り ${left} 語`), h('button', { type: 'button', onclick: back }, '中断して記事に戻る')), form);
+      h('div', { class: 'pos' }, h('span', {}, T(`残り ${left} 語`, `${pl(left, 'word')} left`)), h('button', { type: 'button', onclick: back }, T('中断して記事に戻る', 'Stop and go back'))), form);
     window.scrollTo(0, 0); input.focus();
   }
   function reviewDone() {
-    markDone();
-    $('view').replaceChildren(h('h1', {}, '復習が終わりました'), h('p', {}, `${total} 語のうち、1回目で正解したのは ${firstOk} 語です。間違えた語は明日もう一度出ます。`),
-      h('button', { class: 'btn main', type: 'button', onclick: back }, '記事に戻る'));
+    markDone(); screen = reviewDone;
+    $('view').replaceChildren(h('h1', {}, T('復習が終わりました', 'Review finished')), h('p', {}, T(`${total} 語のうち、1回目で正解したのは ${firstOk} 語です。間違えた語は明日もう一度出ます。`, `You got ${firstOk} of ${pl(total, 'word')} right on the first try. Any words you missed will come up again tomorrow.`)),
+      h('button', { class: 'btn main', type: 'button', onclick: back }, T('記事に戻る', 'Back to the articles')));
   }
 
   /* ---------- 一覧・設定 ---------- */
   function dialog(title, ...body) {
     closePop();
     const d = $('dlg');
-    d.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, title), h('button', { type: 'button', onclick: () => d.close() }, '閉じる')), h('div', { class: 'db' }, ...body));
+    d.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, title), h('button', { type: 'button', onclick: () => d.close() }, T('閉じる', 'Close'))), h('div', { class: 'db' }, ...body));
     if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
@@ -532,50 +543,66 @@
     const isTr = about.kind !== '要望・不具合', id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     const points = isTr ? ['英語の訳', '日本語の訳', ...(about.kind === '単語' ? ['品詞・もとの形'] : [])] : [];
     const boxes = points.map(p => h('input', { type: 'checkbox', value: p }));
-    const text = h('textarea', { id: 'rep-text', rows: '4', maxlength: '1000', placeholder: isTr ? '例: ここでは「〜」という意味だと思います' : '例: この分野の記事も読みたいです' });
-    const msg = h('p', { class: 'note', role: 'status' }), send = h('button', { class: 'btn main wide', type: 'submit' }, '送信');
+    const text = h('textarea', { id: 'rep-text', rows: '4', maxlength: '1000', placeholder: isTr ? T('例: ここでは「〜」という意味だと思います', 'e.g. I think it means “…” here') : T('例: この分野の記事も読みたいです', 'e.g. I would like articles on this topic too') });
+    const msg = h('p', { class: 'note', role: 'status' }), send = h('button', { class: 'btn main wide', type: 'submit' }, T('送信', 'Send'));
     const form = h('form', { class: 'report', onsubmit: async e => {
       e.preventDefault();
       const picked = boxes.filter(b => b.checked).map(b => b.value), comment = text.value.trim();
-      if (!picked.length && !comment) { msg.textContent = isTr ? 'おかしい所を選ぶか、気づいた点を書いてください。' : '内容を書いてください。'; return; }
-      send.disabled = true; msg.textContent = '送信しています…';
+      if (!picked.length && !comment) { msg.textContent = isTr ? T('おかしい所を選ぶか、気づいた点を書いてください。', 'Please choose what is wrong or write a comment.') : T('内容を書いてください。', 'Please write something first.'); return; }
+      send.disabled = true; msg.textContent = T('送信しています…', 'Sending…');
       const join = f => about.items.map(f).filter(Boolean).join(' ／ ');
       try {
         await sendReport({ id, kind: about.kind, fr: about.fr, en: join(x => x.en), ja: join(x => x.ja), source: [...new Set(about.items.map(x => x.source))].join('、'),
           lemma: join(x => x.lemma && `${x.lemma}（${x.pos}）`), points: picked.join('、'), comment, ctx: about.ctx || '', article: about.art ? `${about.art.title}（${about.art.source}）` : '', url: about.art?.url || '' });
         if (!form.isConnected) return;
-        form.replaceChildren(h('p', { role: 'status' }, '送りました。ありがとうございます。'), h('button', { class: 'btn main', type: 'button', onclick: done || (() => $('dlg').close()) }, done ? '単語帳に戻る' : '閉じる'));
+        form.replaceChildren(h('p', { role: 'status' }, T('送りました。ありがとうございます。', 'Sent. Thank you!')), h('button', { class: 'btn main', type: 'button', onclick: done || (() => $('dlg').close()) }, done ? T('単語帳に戻る', 'Back to your words') : T('閉じる', 'Close')));
         form.querySelector('button').focus();
-      } catch { send.disabled = false; msg.textContent = '送信できませんでした。通信状況を確認して、もう一度送ってください。'; }
+      } catch { send.disabled = false; msg.textContent = T('送信できませんでした。通信状況を確認して、もう一度送ってください。', 'Could not send it. Please check your connection and try again.'); }
     } },
-      isTr && h('div', { class: 'about' }, h('p', { lang: 'fr', class: about.kind === '単語' ? 'lemma' : 'ctx' }, about.fr), ...about.items.map(x => h('div', {}, about.items.length > 1 && h('p', { class: 'note' }, h('span', { lang: 'fr' }, x.lemma), ` ${x.pos}`), two(x.en, x.ja, x.mt)))),
-      isTr && h('fieldset', {}, h('legend', {}, 'おかしい所'), points.map((p, i) => h('label', {}, boxes[i], p))),
-      h('label', { for: 'rep-text' }, isTr ? '気づいた点や、正しいと思う訳（書かなくても送れます）' : 'こうなってほしい、うまく動かない、など'), text,
-      h('p', { class: 'note' }, isTr ? '上の内容と、元の文、記事の題名と URL が、このアプリの作成者に届きます。名前は送りません。' : '書いた内容と、開いている記事があればその題名と URL が、このアプリの作成者に届きます。名前や単語帳の中身は送りません。'), send, msg);
-    dialog(isTr ? '訳の誤りを報告' : '要望や不具合を送る', form);
+      isTr && h('div', { class: 'about' }, h('p', { lang: 'fr', class: about.kind === '単語' ? 'lemma' : 'ctx' }, about.fr), ...about.items.map(x => h('div', {}, about.items.length > 1 && h('p', { class: 'note' }, h('span', { lang: 'fr' }, x.lemma), ` ${gram(x.pos)}`), two(x.en, x.ja, x.mt)))),
+      isTr && h('fieldset', {}, h('legend', {}, T('おかしい所', 'What is wrong?')), points.map((p, i) => h('label', {}, boxes[i], T(p, { 英語の訳: 'English translation', 日本語の訳: 'Japanese translation', '品詞・もとの形': 'Part of speech or base form' }[p])))),
+      h('label', { for: 'rep-text' }, isTr ? T('気づいた点や、正しいと思う訳（書かなくても送れます）', 'Comment or a better translation (optional)') : T('こうなってほしい、うまく動かない、など', 'What would you like to see, or what is not working?')), text,
+      h('p', { class: 'note' }, isTr ? T('上の内容と、元の文、記事の題名と URL が、このアプリの作成者に届きます。名前は送りません。', 'The details above, the original sentence, and the article title and URL will be sent to the maker of this app. Your name is not sent.') : T('書いた内容と、開いている記事があればその題名と URL が、このアプリの作成者に届きます。名前や単語帳の中身は送りません。', 'Your message, plus the title and URL of any article you have open, will be sent to the maker of this app. Your name and saved words are not sent.')), send, msg);
+    dialog(isTr ? T('訳の誤りを報告', 'Report a wrong translation') : T('要望や不具合を送る', 'Send feedback or report a problem'), form);
   }
-  const reportButton = (about, label = '訳の誤りを報告', done) => h('button', { class: 'rep', type: 'button', onclick: () => reportDialog(about(), done) }, label);
+  const reportButton = (about, label = T('訳の誤りを報告', 'Report a wrong translation'), done) => h('button', { class: 'rep', type: 'button', onclick: () => reportDialog(about(), done) }, label);
   const cardAbout = c => ({ kind: '単語', fr: c.fr, ctx: c.ctx, items: [{ lemma: c.fr, pos: c.pos, en: c.en, ja: c.ja, mt: c.mt, source: sourceOf({ lemma: c.fr, posName: c.pos, mt: c.mt }) }] });
   function cardsDialog() {
     const list = [...cards].sort((a, b) => b.added - a.added);
-    dialog(`単語帳（${cards.length}語）`, ...(list.length ? list.map(c => h('div', { class: 'row' },
-      h('div', { class: 't' }, h('strong', { lang: 'fr' }, c.fr), h('small', {}, `${c.pos}・次の復習 ${c.due <= Date.now() ? 'いま' : jaDate(c.due)}`), two(c.en, c.ja, c.mt)),
-      h('div', { class: 'side' }, h('button', { class: 'del', type: 'button', 'aria-label': `${c.fr} を削除`, onclick: () => { cards = cards.filter(x => x !== c); saveCards(); markSaved(); cardsDialog(); } }, '削除'),
-        reportButton(() => cardAbout(c), '報告', cardsDialog))))
-      : [h('p', { class: 'note' }, 'まだ単語がありません。記事の単語をタップすると、ここに保存されます。')]));
+    dialog(T(`単語帳（${cards.length}語）`, `Your words (${cards.length})`), ...(list.length ? list.map(c => h('div', { class: 'row' },
+      h('div', { class: 't' }, h('strong', { lang: 'fr' }, c.fr), h('small', {}, dots([gram(c.pos), T('次の復習 ', 'next review: ') + (c.due <= Date.now() ? T('いま', 'now') : mdDate(c.due))])), two(c.en, c.ja, c.mt)),
+      h('div', { class: 'side' }, h('button', { class: 'del', type: 'button', 'aria-label': T(`${c.fr} を削除`, `Delete ${c.fr}`), onclick: () => { cards = cards.filter(x => x !== c); saveCards(); markSaved(); cardsDialog(); } }, T('削除', 'Delete')),
+        reportButton(() => cardAbout(c), T('報告', 'Report'), cardsDialog))))
+      : [h('p', { class: 'note' }, T('まだ単語がありません。記事の単語をタップすると、ここに保存されます。', 'No words yet. Tap a word in an article and it will be saved here.'))]));
   }
   function settingsDialog() {
     const box = t => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: !settings.off.includes(t.id), onchange: e => {
       settings.off = e.target.checked ? settings.off.filter(x => x !== t.id) : [...settings.off, t.id];
       store.set('settings', settings); changed = true;
-    } }), h('span', { class: 't' }, h('strong', {}, t.name), h('br'), h('small', {}, [...new Set(t.feeds.map(f => f.name + (f.full ? '（全文）' : '')))].concat(t.wiki.length ? 'やさしい百科（全文）' : []).join('、'))));
+    } }), h('span', { class: 't' }, h('strong', {}, tName(t)), h('small', {}, [...new Set(t.feeds.map(f => f.name + (f.full ? T('（全文）', ' (full text)') : '')))].concat(t.wiki.length ? T('やさしい百科（全文）', 'Easy encyclopedia (full text)') : []).join(T('、', ', ')))));
     let changed = false;
-    dialog('設定', h('p', { class: 'note', style: 'margin:8px 0 0' }, '「いろいろ」に入れる分野。毎日3分野ずつ入れ替わります。'), ...TOPICS.map(box),
-      h('p', { class: 'note' }, '「やさしい百科」は、子ども向けの百科事典 Vikidia（CC BY-SA）の記事です。'),
-      h('p', { class: 'note' }, '単語の訳は内蔵辞書から出します。載っていない語だけ、フランス語版ウィクショナリー（CC BY-SA）と MyMemory の機械翻訳に問い合わせます。単語帳はこのブラウザの中だけに保存されます。'),
-      reportButton(() => ({ kind: '要望・不具合', art, fr: '', items: [] }), '要望や不具合を送る'));
+    const langs = h('fieldset', { class: 'langs' }, h('legend', {}, T('表示の言語 / Language', 'Language / 表示の言語')),
+      [['ja', '日本語'], ['en', 'English']].map(([id, name]) => h('button', { type: 'button', class: 'chip', lang: id, 'aria-pressed': String(settings.lang === id), onclick: () => { setLang(id); settingsDialog(); } }, name)),
+      h('p', { class: 'note' }, T('訳は、どちらを選んでも英語と日本語の両方が出ます。', 'Translations are always shown in both English and Japanese.')));
+    dialog(T('設定', 'Settings'), langs, h('p', { class: 'note', style: 'margin:8px 0 0' }, T('「いろいろ」に入れる分野。毎日3分野ずつ入れ替わります。', 'Topics to include in Mix. Three of them are picked each day.')), ...TOPICS.map(box),
+      h('p', { class: 'note' }, T('「やさしい百科」は、子ども向けの百科事典 Vikidia（CC BY-SA）の記事です。', 'Easy encyclopedia articles come from Vikidia, an encyclopedia for children (CC BY-SA).')),
+      h('p', { class: 'note' }, T('単語の訳は内蔵辞書から出します。載っていない語だけ、フランス語版ウィクショナリー（CC BY-SA）と MyMemory の機械翻訳に問い合わせます。単語帳はこのブラウザの中だけに保存されます。', 'Word meanings come from the built-in dictionary. Words it does not have are looked up in the French Wiktionary (CC BY-SA) and with MyMemory machine translation. Your words are saved only in this browser.')),
+      reportButton(() => ({ kind: '要望・不具合', art, fr: '', items: [] }), T('要望や不具合を送る', 'Send feedback or report a problem')));
     $('dlg').addEventListener('close', () => { if (changed && settings.topic === 'mix' && !art) load(); }, { once: true });
   }
+
+  /* ---------- 画面の言語 ---------- */
+  function applyLang() {
+    document.documentElement.lang = settings.lang;
+    document.title = T('仏語ニュース帳', 'French News Notebook');
+    $('home').textContent = T('仏語ニュース帳', 'French News');
+    $('open-review').firstChild.data = T('復習', 'Review'); $('open-cards').firstChild.data = T('単語帳', 'Words'); $('open-settings').textContent = T('設定', 'Settings');
+    pop.setAttribute('aria-label', T('単語の訳', 'Word meaning'));
+    document.querySelector('link[rel=manifest]').href = T('manifest.webmanifest', 'manifest.en.webmanifest');   // ホーム画面に置いたときの名前
+    document.querySelector('meta[name=apple-mobile-web-app-title]').content = T('仏語ニュース', 'French News');
+    header();
+  }
+  function setLang(id) { settings.lang = id; store.set('settings', settings); applyLang(); screen(); }
 
   $('home').addEventListener('click', () => { listView(); window.scrollTo(0, 0); });
   $('open-review').addEventListener('click', startReview);
@@ -587,5 +614,5 @@
     const d = store.get(k.slice(6))?.day;
     if (!/^fnews\.[fw]3\./.test(k) || !d || Date.parse(d) < Date.now() - 3 * DAY) localStorage.removeItem(k);
   }
-  header(); load(false, true);
+  applyLang(); load(false, true);
 })();

@@ -28,6 +28,16 @@ for (const t of Lang.tokenize(s)) assert.equal(s.slice(t.at, t.at + t.s.length),
 assert.equal(Lang.grade('Café ', 'café'), 'exact'); assert.equal(Lang.grade('cafe', 'café'), 'accent'); assert.equal(Lang.grade('la guerre', 'guerre'), 'exact');
 assert.equal(Lang.grade('oeuvre', 'œuvre'), 'accent'); assert.equal(Lang.grade('', 'le'), 'wrong'); assert.equal(Lang.grade('le', 'le'), 'exact'); assert.equal(Lang.grade('guere', 'guerre'), 'wrong');
 console.log('見出し語', Lang.size(), '/ 語形の確認', Object.keys(cases).length - bad, '/', Object.keys(cases).length);
+// 英語の画面: 文法の説明に日本語が残らないこと、app.js に訳を付け忘れた文言がないこと
+const JP = /[\u3040-\u30ff\u4e00-\u9fff（）、・：]/, app = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+const forms = DICT_SRC.trim().split('\n').flatMap(l => { const [w, p, , , x] = l.split(';'); return [w, ...(p === 'v' ? Lang.conjugate(w).map(f => f[0]) : [w + 's', w + 'e', w + 'es', ...(x ? x.split(' ') : [])])]; });
+const notes = new Set([...Object.values(Lang.POS), ...Object.values(eval('(' + app.match(/const WPOS = (\{.*?\});/)[1] + ')')), "l'", '変化形', '過去分詞', ...forms.concat("l'").flatMap(f => Lang.lookup(f).map(h => h.note))]);
+for (const n of notes) assert(!JP.test(Lang.gramEn(n)), `英語にならない説明: ${n} → ${Lang.gramEn(n)}`);
+const KEEP = new Set(['やさしい百科', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
+const left = app.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l) && !/const WPOS/.test(l)).flatMap(l => [...l.replace(/\/\/ .*$|\/\*.*?\*\//g, '').matchAll(/(.{0,2})(['`])((?:(?!\2).)*)\2/g)].filter(m => JP.test(m[3]) && m[1] !== 'T(' && !KEEP.has(m[3])).map(m => m[3]));
+assert.deepEqual(left, [], '英語を付け忘れた文言');
+require('../topics.js').TOPICS.forEach(t => assert(t.en && !JP.test(t.en), `分野の英語名: ${t.id}`));
+console.log('英語の説明', notes.size, '種類 OK:', Lang.gramEn(Lang.lookup('donne')[0].note));
 console.log(Lang.lookup('aideraient')[0].note, '|', Lang.lookup('donne')[0].note, '|', Lang.lookup('nationales')[0].note);
 if (process.argv[2]) {
   const ws = words(fs.readFileSync(path.resolve(process.argv[2]), 'utf8')), miss = {};

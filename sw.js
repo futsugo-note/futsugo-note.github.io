@@ -1,6 +1,6 @@
 /* 通信できればいつも新しい方を使い、できないときだけ控えを出す */
-const C = 'fnews-v4';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'style.css', 'dict.js', 'lang.js', 'articles.js', 'topics.js', 'app.js', 'icon.svg', 'manifest.webmanifest'])).then(() => self.skipWaiting())));
+const C = 'fnews-v5';
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'style.css', 'dict.js', 'lang.js', 'articles.js', 'topics.js', 'app.js', 'icon.svg', 'manifest.webmanifest', 'manifest.en.webmanifest'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fnews-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
