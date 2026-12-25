@@ -154,6 +154,7 @@
     return paras.length ? [{ id: 'w:' + p.title, topic: topic.id, title: p.title, source: 'やさしい百科', date: null, url: 'https://fr.vikidia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')), paras }] : [];
   });
   const dayNo = () => Math.round((Date.parse(dayKey()) || 0) / DAY);
+  const keyOf = a => a.url || a.id;   // 同じ記事が2つの配信元（法律と政治など）に載ることがあるので、URL で見分ける
   let seen = new Set(), batch = 0;   // いまの一覧で「ほかの記事を見る」までに出した記事と、押した回数
   function wikiPick(t, n) {
     const from = dayNo() * n, titles = t.wiki.map((_, i) => t.wiki[(from + i) % t.wiki.length]).filter(w => !seen.has('w?' + w)).slice(0, n);
@@ -167,7 +168,7 @@
       let items;
       try { items = await fetchFeed(f, t, force, alive, page); } catch (e) { if (out.length) break; throw e; }
       if (!items.length) break;
-      out.push(...items.filter(a => !seen.has(a.id)));
+      out.push(...items.filter(a => !seen.has(keyOf(a))));
     }
     return out.slice(0, n);
   }
@@ -203,8 +204,8 @@
     let started = false;
     const flush = () => {
       if (!alive()) return;
-      const fresh = order(got.filter(Boolean)).filter(a => !shown.has(a.id));
-      fresh.forEach(a => { shown.add(a.id); seen.add(a.id); }); articles.push(...fresh);
+      const fresh = order(got.filter(Boolean)).filter(a => !shown.has(keyOf(a)) && shown.add(keyOf(a)));
+      fresh.forEach(a => seen.add(keyOf(a))); articles.push(...fresh);
       if (listing && (fresh.length || !loading)) listView();
     };
     const all = Promise.all(parts.map((p, i) => p.then(g => { got[i] = g; if (started) flush(); })));
