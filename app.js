@@ -675,5 +675,19 @@
     const d = store.get(k.slice(6))?.day;
     if (!/^fnews\.[fw]3\./.test(k) || !d || Date.parse(d) < Date.now() - 3 * DAY) localStorage.removeItem(k);
   }
-  applyLang(); load(false, true);
+  /* 保存済みの単語の訳を、いまの辞書に合わせる（誤訳を直したとき、保存した人の単語帳にも届くように）。復習の進み具合は変えない */
+  function syncCards() {
+    const fits = (c, e) => !c.pos || posName(e) === c.pos || (c.pos === '名詞' && ['m', 'f'].includes(e.pos));   // 辞書にない語は「名詞」とだけ保存されている
+    let changed = false;
+    for (const c of [...cards]) {
+      const hits = Lang.lookup(c.fr).filter(e => e.lemma === c.fr), e = hits.find(e => posName(e) === c.pos) || hits.find(e => fits(c, e));
+      if (!e || (c.pos === posName(e) && c.en === enText(e) && c.ja === e.ja)) continue;
+      if (cards.some(x => x !== c && x.fr === c.fr && x.pos === posName(e))) cards = cards.filter(x => x !== c);   // 直った訳でもう保存し直してある
+      else Object.assign(c, { pos: posName(e), en: enText(e), ja: e.ja, mt: {} });
+      changed = true;
+    }
+    if (changed) store.set('cards', cards);
+  }
+
+  syncCards(); applyLang(); load(false, true);
 })();

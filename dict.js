@@ -304,6 +304,7 @@ conseil;m;council, advice;評議会、会議、助言
 commission;f;commission, committee;委員会
 comité;m;committee;委員会
 sommet;m;summit, top;首脳会議、頂上
+pic;m;peak, high point (bird: woodpecker);ピーク、頂点、山頂（鳥ならキツツキ）
 accord;m;agreement;合意、協定
 traité;m;treaty;条約
 texte;m;text, bill;文章、法案
