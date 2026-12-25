@@ -39,8 +39,8 @@
   let progress = store.get('progress', {});           // { id, para }
   let readIds = store.get('read', []);
   let streak = store.get('streak', { n: 0, last: '' });
-  // 語 → 候補の配列。配列でないのは、同じつづりの別の単語を見ていなかったころの控えなので使わない
-  let wordCache = Object.fromEntries(Object.entries(store.get('words', {})).filter(([, v]) => Array.isArray(v))), paraCache = store.get('paras', {});
+  // 語 → 候補の配列。候補の選び方を変えたら番号を上げる（前の控えは起動時に消す）
+  let wordCache = store.get('words2', {}), paraCache = store.get('paras', {});
   let articles = [], art = null, para = 0, notice = '';
   const LOCAL = LOCAL_ARTICLES.map(a => ({ id: a.id, local: true, title: a.title, source: a.source, paras: a.paragraphs.map(p => p.fr), tr: a.paragraphs }));
 
@@ -284,10 +284,12 @@
       for (const x of secs) {
         if (/flexion/.test(x.m[2])) continue;
         const v = { pos: WPOS[x.m[1].trim()], en: pick(x.s, 'en'), ja: pick(x.s, 'ja') };
-        if ((v.en.length || v.ja.length) && !senses.some(o => o.pos === v.pos && (o.en[0] || o.ja[0]) === (v.en[0] || v.ja[0])) && senses.length < 3) senses.push(v);
+        if ((v.en.length || v.ja.length) && !senses.some(o => (o.en[0] || o.ja[0]) === (v.en[0] || v.ja[0])) && senses.length < 3) senses.push(v);
       }
       const base = flex?.s.match(/^#\s.*(?:du verbe|de|d[’'])[’' ]*\[\[([^\]|#]+)/im)?.[1];
-      return { title: t, pos: senses[0]?.pos || WPOS[(main || flex)?.m[1].trim()] || '', en: senses[0]?.en || [], ja: senses[0]?.ja || [], senses, base: base && base !== t ? base : null };
+      // cornée（角膜）は形容詞 corné の女性形でもある。名詞の陰に隠れる形容詞の、もとの形
+      const adj = secs.find(x => /flexion/.test(x.m[2]) && x.m[1].trim() === 'adjectif')?.s.match(/^#\s.*\[\[([^\]|#]+)/m)?.[1];
+      return { title: t, adj: adj && adj !== t ? adj : null, pos: senses[0]?.pos || WPOS[(main || flex)?.m[1].trim()] || '', en: senses[0]?.en || [], ja: senses[0]?.ja || [], senses, base: base && base !== t ? base : null };
     }
     return null;
   }
@@ -312,23 +314,28 @@
       e = n || { title: base, pos: e.pos, en: [], ja: [] };
     }
     const lemma = e?.title || lo;
-    const found = e?.senses?.length ? e.senses : [{ pos: e?.pos || '', en: e?.en || [], ja: e?.ja || [] }], many = found.length > 1;
+    let found = e?.senses?.length ? e.senses : [{ pos: e?.pos || '', en: e?.en || [], ja: e?.ja || [] }];
+    if (e?.adj && e.senses?.length) {
+      const n = await wiktionnaire([e.adj]).catch(() => null), v = n?.senses.find(x => x.pos === '形容詞') || { pos: '形容詞', en: [], ja: [] };
+      if (!v.en[0] || !found.some(o => o.en.includes(v.en[0]))) found = [...found.slice(0, 2), { ...v, lemma: e.adj, note: '変化形' }];   // 意味が同じなら足さない（intégrale）
+    }
+    const many = found.length > 1;
     let quota = false, failed = false;
     const mt = async (...a) => { try { return await mymemory(...a); } catch (x) { failed = true; quota ||= x instanceof QuotaError; return ''; } };
     const list = (await Promise.all(found.map(async v => {
       const en = (v.pos === '動詞' && v.en.length ? 'to ' : '') + v.en.join(', ');
-      const o = { lemma: e ? lemma : w, posName: v.pos, note, en, ja: v.ja.join('、'), mt: {}, ...(many && { sense: true }) };
-      if (!o.en) { o.en = many ? await mt(v.ja.join('、'), 'en', true, 'ja') : await mt(o.lemma, 'en', true); o.mt.en = !!o.en; }
+      const o = { lemma: v.lemma || (e ? lemma : w), posName: v.pos, note: v.note || note, en, ja: v.ja.join('、'), mt: {}, ...(many && { sense: true }) };
+      if (!o.en) { o.en = many && v.ja.length ? await mt(v.ja.join('、'), 'en', true, 'ja') : await mt(o.lemma, 'en', true); o.mt.en = !!o.en; }
       if (!o.ja) {
         // フランス語の1語だけだと意味を選べず、外れやすい（pic → PIC）。意味が複数あるときは、その意味の英語を並べて訳す
-        const tries = [!many && [o.lemma, 'ja', true], en && [en, 'ja', true, 'en']].filter(Boolean);
+        const tries = [(!many || !en) && [o.lemma, 'ja', true], en && [en, 'ja', true, 'en']].filter(Boolean);
         for (const a of tries) { const t = await mt(...a); if (isJa(t)) { o.ja = t; o.mt.ja = true; break; } }
       }
       return o;
     }))).filter(o => o.en || o.ja);
     if (list.length === 1) delete list[0].sense;
     if (!list.length) throw quota ? new QuotaError() : new Error('not found');
-    if (!failed) { wordCache = keepLast({ ...wordCache, [w]: list }, 600); store.set('words', wordCache); }
+    if (!failed) { wordCache = keepLast({ ...wordCache, [w]: list }, 600); store.set('words2', wordCache); }
     return list;
   }
 
@@ -691,7 +698,7 @@
   $('open-settings').addEventListener('click', settingsDialog);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   // 古い形式の控えと、3日より前の控えを消す
-  for (const k of Object.keys(localStorage)) if (/^fnews\.(?:feed|[fw]\d)\./.test(k)) {
+  for (const k of Object.keys(localStorage)) if (/^fnews\.(?:words$|(?:feed|[fw]\d)\.)/.test(k)) {
     const d = store.get(k.slice(6))?.day;
     if (!/^fnews\.[fw]3\./.test(k) || !d || Date.parse(d) < Date.now() - 3 * DAY) localStorage.removeItem(k);
   }

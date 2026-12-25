@@ -320,6 +320,14 @@ timbre;m;stamp (of a voice: tone);切手、印（声なら音色）
 palme;f;palm leaf, flipper (la Palme d'or = top prize at Cannes);ヤシの葉、足ひれ（la Palme d'or = カンヌ映画祭の最高賞）
 poêle;f;frying pan;フライパン
 poêle;m;stove;ストーブ
+cornée;f;cornea;角膜
+corné;a;horn-like, made of horn;角質の、角（つの）のように硬い
+issue;f;way out, outcome;出口、結末
+issu;a;coming from, born of (issu de);〜から生まれた、〜出身の（issu de）
+maternelle;f;nursery school;幼稚園
+maternel;a;maternal, motherly;母の、母親らしい
+serre;f;greenhouse (plural also: talons);温室（複数形なら猛禽の爪も）
+serrer;v;squeeze, tighten;締める、握りしめる
 voile;f;sail, sailing;帆、ヨット競技
 voile;m;veil, headscarf;ベール、スカーフ
 accord;m;agreement;合意、協定

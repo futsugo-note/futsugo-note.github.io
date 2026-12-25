@@ -21,7 +21,7 @@ French Feeder（https://mahesh0537.github.io/french-feeder/ 、訳は英語の�
 | `test/check.js` | `node test/check.js [記事テキスト]`。辞書の形式・活用・分割・判定を確認。テキストを渡すと網羅率と漏れた語を出す |
 
 - 起動: launch.json `futsugo-news`（port 8136）or `開く.command`
-- 保存先: localStorage の `fnews.*`（cards / progress / streak / settings / words / paras / feed.*）。端末間の同期はない
+- 保存先: localStorage の `fnews.*`（cards / progress / streak / settings / words2 / paras / f3.* / w3.*）。端末間の同期はない
 
 ## 訳の出し方
 
@@ -31,6 +31,8 @@ French Feeder（https://mahesh0537.github.io/french-feeder/ 、訳は英語の�
 
 - **ウィクショナリーの日本語は約半分の語にしかなく、外れた訳もある**（hausse → 円高）。よく出る語は `dict.js` に足すのが確実
 - **同じつづりの別の単語**（pic = キツツキ／つるはし／頂点）は、ウィクショナリーでは節が分かれている。訳のある節を3つまで候補として並べ、**自動では保存せず選んでもらう**（`sense`）
+- **名詞の陰に隠れる形容詞の変化形**（cornée = 角膜／corné の女性形）も候補に足す。動詞の変化形は足さない（guide と guider のように意味がほぼ同じものが多く、選ぶ手間だけが増える）。よく出るのに内蔵辞書にない250語で調べると、当てはまるのは約2%
+- 内蔵辞書に片方の単語だけを入れると、もう片方が出なくなる。**同じ形になる別の単語があれば、両方入れる**
 - 日本語が載っていないときの機械翻訳は、意味が複数あれば**その意味の英語を並べて**訳す（`pick, pickaxe` → つるはし）。フランス語1語（pic → PIC）や英語1語（pick → 選択）では外れやすい。日本語の文字を含まない結果は捨てる
 - `dict.js` を直すと、保存済みの単語帳の訳も次に開いたときに直る（`syncCards()`）。選んで保存した意味（`sense`）は、英語の訳が重なる見出しがあるときだけ直し、別の意味には書き換えない
 - **MyMemory は1語だと利用者投稿の誤訳を拾う**（administré → Medicinal Product）。単語では `created-by: MT!` を優先している
@@ -89,3 +91,4 @@ French Feeder（https://mahesh0537.github.io/french-feeder/ 、訳は英語の�
 - 2026-12-25: 辞書にない語で、同じつづりの別の単語の訳を最大3つ並べ、選んで保存するようにした。よく出る11語（mousse・vase・manche・moule・greffe・bar・louer・timbre・palme・poêle・voile）は、機械翻訳だと外れるので内蔵辞書に入れた。約30語の表示、選んで保存・取り消し、訳の取得に失敗したとき、英語表示を確認
 - 2026-12-25: 報告1件に対応（mouillette → 香りを試す紙）。ウィクショナリーの訳語欄は、一部の意味にしか訳がないことがある
 - 2026-12-25: アイコンの é をなくし、3等分の縦じまにした
+- 2026-12-25: 報告1件に対応（cornée → 形容詞 corné の女性形）。同じ理由で片方の意味が出ていなかった issue・maternelle・serre も、両方の意味を内蔵辞書に入れた

@@ -5,7 +5,7 @@ DICT_SRC.trim().split('\n').forEach((l, i) => { const n = l.split(';').length; a
 Lang.build(DICT_SRC);
 const first = w => { const h = Lang.lookup(w)[0]; return h ? h.lemma : null; };
 const cases = {
-  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette',
+  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette', cornées: 'cornée', cornés: 'corné', issus: 'issu', maternels: 'maternel', serrent: 'serrer',
   aideraient: 'aider', affaibli: 'affaiblir', est: 'être', a: 'avoir', suis: 'être', été: 'être', fait: 'faire', prendraient: 'prendre',
   appelle: 'appeler', rejette: 'rejeter', achètent: 'acheter', mènera: 'mener', espère: 'espérer', protègent: 'protéger', célébrée: 'célébrer',
   menaçait: 'menacer', annonça: 'annoncer', engageons: 'engager', envoie: 'envoyer', enverra: 'envoyer', paie: 'payer', reçu: 'recevoir',
@@ -34,7 +34,7 @@ const JP = /[\u3040-\u30ff\u4e00-\u9fff（）、・：]/, app = fs.readFileSync(
 const forms = DICT_SRC.trim().split('\n').flatMap(l => { const [w, p, , , x] = l.split(';'); return [w, ...(p === 'v' ? Lang.conjugate(w).map(f => f[0]) : [w + 's', w + 'e', w + 'es', ...(x ? x.split(' ') : [])])]; });
 const notes = new Set([...Object.values(Lang.POS), ...Object.values(eval('(' + app.match(/const WPOS = (\{.*?\});/)[1] + ')')), "l'", '変化形', '過去分詞', ...forms.concat("l'").flatMap(f => Lang.lookup(f).map(h => h.note))]);
 for (const n of notes) assert(!JP.test(Lang.gramEn(n)), `英語にならない説明: ${n} → ${Lang.gramEn(n)}`);
-const KEEP = new Set(['名詞', 'やさしい百科', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
+const KEEP = new Set(['名詞', '形容詞', 'やさしい百科', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
 const left = app.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l) && !/const WPOS/.test(l)).flatMap(l => [...l.replace(/\/\/ .*$|\/\*.*?\*\//g, '').matchAll(/(.{0,2})(['`])((?:(?!\2).)*)\2/g)].filter(m => JP.test(m[3]) && m[1] !== 'T(' && !KEEP.has(m[3])).map(m => m[3]));
 assert.deepEqual(left, [], '英語を付け忘れた文言');
 require('../topics.js').TOPICS.forEach(t => assert(t.en && !JP.test(t.en), `分野の英語名: ${t.id}`));
