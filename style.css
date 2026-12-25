@@ -164,3 +164,9 @@ label.row strong{font:600 15px/1.6 var(--sans)}
 .langs{border:0;padding:12px 0;margin:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .langs legend{padding:12px 0 0;font-weight:600;font-size:14px}
 .langs .note{flex-basis:100%;margin:4px 0 0}
+
+/* ランダム・ほかの記事 */
+.chips + .btn.random{width:100%;margin-bottom:14px}
+.btn.more{width:100%}
+.foot2{display:flex;justify-content:space-between;gap:12px}
+#view > p.topic{margin:0;color:var(--blue);font-size:13px;font-weight:600}

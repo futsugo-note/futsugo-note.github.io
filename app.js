@@ -101,25 +101,26 @@
         try { return await get(u); } catch (e) { if (i === 2 || !/429/.test(e.message)) throw e; await sleep(2500 * (i + 1)); }
       }
     });
-    turn = job.catch(() => {}).then(() => sleep(900));
+    turn = job.then(() => sleep(900), e => e.message === 'stale' ? null : sleep(900));
     return job.then(d => {
       if (d.status !== 'ok') throw new Error(d.message || 'rss2json');
       return d.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z'), html: (i.content || '').length > (i.description || '').length ? i.content : i.description }));
     });
   }
   /* RSS と Atom の両方を読む */
-  async function direct(url) {
+  async function direct(url, n) {
     const doc = new DOMParser().parseFromString(await get(url, 'text', 14000), 'text/xml');
     const tx = (n, ...ts) => ts.map(t => n.getElementsByTagName(t)[0]?.textContent.trim()).find(Boolean) || '';
-    const nodes = [...doc.querySelectorAll('item, entry')].slice(0, 12);
+    const nodes = [...doc.querySelectorAll('item, entry')].slice(0, n);
     if (!nodes.length) throw new Error('no items');
     return nodes.map(n => ({ title: tx(n, 'title'), link: tx(n, 'link') || n.querySelector('link[rel=alternate], link')?.getAttribute('href') || '', date: Date.parse(tx(n, 'pubDate', 'published', 'updated', 'dc:date')), html: tx(n, 'content:encoded', 'content', 'description', 'summary') }));
   }
   /* 手元の server.py があればそれに頼み、なければ変換サービスを使う（新しい配信元を続けて頼むと断られる） */
   const LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
   async function fetchItems(f, alive) {
-    if (f.cors) return direct(f.url);
-    if (LOCAL_HOST) try { return await direct('feed?url=' + encodeURIComponent(f.url)); } catch { /* 変換サービスへ */ }
+    const n = f.full ? 12 : 40;
+    if (f.cors) return direct(f.url, n);
+    if (LOCAL_HOST) try { return await direct('feed?url=' + encodeURIComponent(f.url), n); } catch { /* 変換サービスへ */ }
     return viaConverter(f.url, alive);
   }
   /* 1日1回だけ取りに行き、失敗したら前に取れたものを使う */
@@ -129,9 +130,17 @@
     try { const items = await load(); if (!items.length) throw new Error('empty'); store.set(key, { day: dayKey(), items }); return items; }
     catch (e) { if (old) return old.items; throw e; }
   }
-  const fetchFeed = (f, topic, force, alive) => daily('f3.' + f.id, force, async () => (await fetchItems(f, alive))
+  const readFeed = async (f, topic, alive) => (await fetchItems(f, alive))
     .map(i => ({ id: f.id + ':' + i.link, topic: topic.id, title: tidy(plain(i.title)), source: f.name, date: i.date || null, url: /^https?:\/\//.test(i.link) ? i.link : '', paras: paragraphs(i.html) }))
-    .filter(a => a.title && a.paras.length).sort((a, b) => (b.paras.length > 2) - (a.paras.length > 2)));
+    .filter(a => a.title && a.paras.length).sort((a, b) => (b.paras.length > 2) - (a.paras.length > 2));
+  /* 2ページ目以降（f.paged のある配信元だけ）は開いている間だけ覚えておく。localStorage に入れると、単語帳の保存領域がなくなりかねない */
+  const older = new Map();
+  async function fetchFeed(f, topic, force, alive, page = 1) {
+    if (page === 1) return daily('f3.' + f.id, force, () => readFeed(f, topic, alive));
+    const key = f.id + '#' + page;
+    if (!older.has(key)) older.set(key, await readFeed({ ...f, url: f.url + (f.url.includes('?') ? '&' : '?') + f.paged + '=' + page }, topic, alive));
+    return older.get(key);
+  }
 
   /* やさしい百科（Vikidia）。1記事ずつ取り、末尾の参考資料は除く */
   const wikiItem = (title, topic) => daily('w3.' + title, false, async () => {
@@ -145,30 +154,49 @@
     return paras.length ? [{ id: 'w:' + p.title, topic: topic.id, title: p.title, source: 'やさしい百科', date: null, url: 'https://fr.vikidia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')), paras }] : [];
   });
   const dayNo = () => Math.round((Date.parse(dayKey()) || 0) / DAY);
-  const wikiPick = (t, n) => Array.from({ length: Math.min(n, t.wiki.length) }, (_, i) => t.wiki[(dayNo() * n + i) % t.wiki.length]);
+  let seen = new Set(), batch = 0;   // いまの一覧で「ほかの記事を見る」までに出した記事と、押した回数
+  function wikiPick(t, n) {
+    const from = dayNo() * n, titles = t.wiki.map((_, i) => t.wiki[(from + i) % t.wiki.length]).filter(w => !seen.has('w?' + w)).slice(0, n);
+    titles.forEach(w => seen.add('w?' + w));
+    return titles;
+  }
+  /* まだ出していない記事を n 本。足りなければ、さかのぼれる配信元は次のページも見る */
+  async function take(f, t, n, force, alive) {
+    const out = [];
+    for (let page = 1; out.length < n && page <= (f.paged ? 40 : 1); page++) {
+      let items;
+      try { items = await fetchFeed(f, t, force, alive, page); } catch (e) { if (out.length) break; throw e; }
+      if (!items.length) break;
+      out.push(...items.filter(a => !seen.has(a.id)));
+    }
+    return out.slice(0, n);
+  }
 
   /* その分野で出す記事の束（それぞれ別々に届く）と、全部そろったときの並べ方 */
   function gather(id, force, fail, alive) {
-    const grab = async (f, t, n) => { try { return (await fetchFeed(f, t, force, alive)).slice(0, n); } catch { fail.push(f.name); return []; } };
+    const grab = async (f, t, n) => { try { return await take(f, t, n, force, alive); } catch { fail.push(f.name); return []; } };
     const wiki = async (t, n) => (await Promise.all(wikiPick(t, n).map(w => wikiItem(w, t).catch(() => [])))).flat();
     if (id !== 'mix') {
       const t = TOPICS.find(x => x.id === id);
       const order = gs => { const all = gs.flat(), full = a => a.paras.length > 2, easy = a => a.id.startsWith('w:'); return [...all.filter(a => full(a) && !easy(a)), ...all.filter(easy), ...all.filter(a => !full(a) && !easy(a))]; };
       return { parts: [...t.feeds.map(f => grab(f, t, f.full ? 10 : 6)), wiki(t, 3)], order };
     }
-    // いろいろ: ニュース1つ＋日替わりの3分野＋百科2本を、分野が続かないように並べる
+    // いろいろ: ニュース1つ＋日替わりの3分野＋百科2本を、分野が続かないように並べる（「ほかの記事を見る」で次の3分野に進む）
     const on = TOPICS.filter(t => !settings.off.includes(t.id)), pool = on.length ? on : TOPICS;
-    const news = pool.find(t => t.id === 'news'), rest = pool.filter(t => t !== news), n = dayNo() * 3;
+    const news = pool.find(t => t.id === 'news'), rest = pool.filter(t => t !== news), n = (dayNo() + batch) * 3;
     const at = k => rest[(n + k) % rest.length];
     const three = [...new Set([0, 1, 2].filter(() => rest.length).map(at))], easy = [...new Set([3, 4].filter(() => rest.length).map(at))];
     const parts = [...three.map(t => grab(t.feeds[0], t, 3)), ...easy.map(t => wiki(t, 1)), ...(news ? [grab(news.feeds[0], news, 3)] : [])];
     return { parts, order: gs => [0, 1, 2].flatMap(i => gs.map(g => g[i]).filter(Boolean)) };
   }
   /* 届いたものから出す。先に出した記事の位置は動かさず、あとから届いた分は下に足す */
-  let loadSeq = 0, loading = false;
-  async function load(force, resume) {
+  let loadSeq = 0, loading = false, partial = false;   // partial = 読み込みを途中でやめた一覧（戻ったときに読み直す）
+  async function load(force, resume, more, first) {
+    if (!more) { seen = new Set(); batch = 0; } else batch++;
+    if (force) older.clear();
+    partial = false;
     const seq = ++loadSeq, alive = () => seq === loadSeq, fail = [];
-    notice = ''; art = null; articles = []; loading = true;
+    notice = first || ''; art = null; articles = []; loading = true;
     listView();
     const { parts, order } = gather(settings.topic, force, fail, alive);
     const got = [], shown = new Set();
@@ -176,22 +204,50 @@
     const flush = () => {
       if (!alive()) return;
       const fresh = order(got.filter(Boolean)).filter(a => !shown.has(a.id));
-      fresh.forEach(a => shown.add(a.id)); articles.push(...fresh);
+      fresh.forEach(a => { shown.add(a.id); seen.add(a.id); }); articles.push(...fresh);
       if (listing && (fresh.length || !loading)) listView();
     };
     const all = Promise.all(parts.map((p, i) => p.then(g => { got[i] = g; if (started) flush(); })));
     await Promise.race([all, sleep(1500)]);
     if (!alive()) return;
     started = true; flush();
-    const a = resume && articles.find(x => x.id === progress.id);
-    if (a && listing && progress.para > 0 && progress.para < a.paras.length) open(a, progress.para);
+    const a = resume && (articles.find(x => x.id === progress.id) || progress.art);
+    if (a && listing && progress.para > 0 && progress.para < a.paras.length) { if (progress.art) drawnId = a.id; open(a, progress.para); }
     await all;
     if (!alive()) return;
     loading = false;
+    if (!articles.length && more && !fail.length) {
+      const back = () => T('ほかの記事はもうないので、最初の一覧に戻りました。', 'There are no more articles to show, so this is the first list again.');
+      back.top = true;
+      return load(false, false, false, back);
+    }
     if (!articles.length) { articles = LOCAL; notice = () => T('記事を取得できませんでした。内蔵の読み物を表示しています。', 'Could not load any articles. Showing the built-in stories instead.'); }
     else if (fail.length) notice = () => T(`${[...new Set(fail)].join('、')} の記事は取得できませんでした。`, `Could not load articles from ${[...new Set(fail)].join(', ')}.`);
     if (listing) listView();
   }
+
+  /* 全分野から、全文が読めてまだ読んでいない記事を1本選んで開く */
+  let drawnId = null;                 // ランダムで開いた記事
+  const drawn = new Set(), anyOf = a => a[Math.floor(Math.random() * a.length)];
+  async function readRandom(btn) {
+    const seq = ++loadSeq, from = screen, alive = () => seq === loadSeq && screen === from;   // 選んでいる間に別の操作をしたら、やめる
+    partial ||= loading; loading = false;
+    btn.disabled = true; btn.textContent = T('選んでいます…', 'Choosing…');
+    const rest = [...TOPICS];
+    let a;
+    for (let i = 0; i < 6 && !a; i++) {
+      const t = rest.splice(Math.floor(Math.random() * rest.length), 1)[0];
+      const src = anyOf([...t.feeds.filter(f => f.full), ...(t.wiki.length ? ['wiki'] : [])]);
+      try {
+        const items = src === 'wiki' ? await wikiItem(anyOf(t.wiki), t) : await fetchFeed(src, t, false, alive, src.paged ? 1 + Math.floor(Math.random() * 3) : 1);
+        a = anyOf(items.filter(x => x.paras.length > 2 && !readIds.includes(x.id) && !drawn.has(x.id)));
+      } catch { /* 次の分野へ */ }
+      if (!alive()) return;
+    }
+    if (!a) { a = anyOf(LOCAL); partial = true; notice = () => T('記事を取得できませんでした。内蔵の読み物を表示しています。', 'Could not load any articles. Showing the built-in stories instead.'); }
+    drawn.add(a.id); drawnId = a.id; art = a; go(0);
+  }
+  const randomButton = (label, main) => h('button', { class: 'btn random' + (main ? ' main' : ''), type: 'button', onclick: e => readRandom(e.currentTarget) }, label);
 
   /* ---------- 翻訳 ---------- */
   class QuotaError extends Error {}
@@ -317,20 +373,22 @@
   let listing = false, screen = () => {};   // screen = いまの画面を描き直す関数（言語を変えたとき用）
   const tName = t => t ? T(t.name, t.en) : '', topicName = id => tName(TOPICS.find(t => t.id === id));
   const langButton = () => { const to = T('en', 'ja'); return h('button', { class: 'rep', type: 'button', lang: to, onclick: () => setLang(to) }, T('English', '日本語')); };
+  const showList = () => { if (partial) load(); else listView(); window.scrollTo(0, 0); };
+  const start = a => { drawnId = null; art = a; go(0); };
   function listView() {
     closePop(); art = null; listing = true; screen = listView;
     const chip = (id, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(settings.topic === id), onclick: () => { settings.topic = id; store.set('settings', settings); load(); } }, name);
     const chips = h('div', { class: 'chips', role: 'group', 'aria-label': T('分野', 'Topics') }, chip('mix', T('いろいろ', 'Mix')), TOPICS.map(t => chip(t.id, tName(t))));
     const mix = settings.topic === 'mix';
-    const row = a => h('button', { class: 'row', type: 'button', onclick: () => { art = a; go(0); } },
+    const row = a => h('button', { class: 'row', type: 'button', onclick: () => start(a) },
       h('span', { class: 't' }, mix && a.topic && h('small', { class: 'topic' }, topicName(a.topic)), h('strong', { lang: 'fr' }, a.title),
         h('small', {}, dots([srcName(a.source), a.date && mdDate(a.date), a.paras.length > 2 ? T(`${a.paras.length}段落`, pl(a.paras.length, 'paragraph')) : T('要約のみ', 'summary only'), readIds.includes(a.id) && T('読了', 'finished')]))));
     const warn = notice && h('p', { class: 'warn', role: 'status' }, notice()), local = articles === LOCAL;
-    $('view').replaceChildren(...[chips, local && warn,
+    $('view').replaceChildren(...[chips, randomButton(T('全分野からランダムに1本読む', 'Random article from all topics')), (local || notice.top) && warn,
       articles.length > 0 && h('div', { class: 'list' }, articles.map(row)),
-      loading ? h('p', { class: 'note', role: 'status' }, articles.length ? T('続きを読み込んでいます…', 'Loading more…') : T('記事を読み込んでいます…', 'Loading articles…')) : !local && warn,
-      !loading && h('button', { class: 'btn', type: 'button', onclick: () => load(true) }, T('最新の記事を取り直す', 'Reload articles')),
-      !loading && h('div', { class: 'reprow' }, langButton())].filter(Boolean));
+      loading ? h('p', { class: 'note', role: 'status' }, articles.length ? T('続きを読み込んでいます…', 'Loading more…') : T('記事を読み込んでいます…', 'Loading articles…')) : !local && !notice.top && warn,
+      !loading && !local && h('button', { class: 'btn main more', type: 'button', onclick: () => { load(false, false, true); window.scrollTo(0, 0); } }, T('ほかの記事を見る', 'Show other articles')),
+      !loading && h('div', { class: 'reprow foot2' }, h('button', { class: 'rep', type: 'button', onclick: () => { load(true); window.scrollTo(0, 0); } }, T('最新の記事を取り直す', 'Check for new articles')), langButton())].filter(Boolean));
     const on = chips.querySelector('[aria-pressed=true]');       // スマホでは横に流れるので、選んだ分野が見える位置へ
     if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 60;
   }
@@ -342,14 +400,15 @@
 
   function reader() {
     closePop(); listing = false; screen = reader;
-    progress = { id: art.id, para }; store.set('progress', progress);
+    const random = art.id === drawnId;
+    progress = { id: art.id, para, ...(random && !art.local && { art }) }; store.set('progress', progress);
     const n = art.paras.length, end = para >= n;
-    const pick = h('button', { class: 'pick', type: 'button', onclick: () => { listView(); window.scrollTo(0, 0); } },
+    const pick = h('button', { class: 'pick', type: 'button', onclick: showList },
       h('span', { class: 'go' }, T('← 記事の一覧', '← All articles')), h('span', {}, dots([srcName(art.source), art.date && mdDate(art.date)])));
-    const kids = [pick, notice && h('p', { class: 'warn', role: 'status' }, notice()),
+    const kids = [pick, notice && !notice.top && h('p', { class: 'warn', role: 'status' }, notice()),
       h('div', { class: 'bar' }, h('i', { style: `width:${Math.min(para + 1, n) / n * 100}%` })),
       h('div', { class: 'pos' }, h('span', {}, end ? T('読み終わりました', 'Finished') : T(`${para + 1} / ${n} 段落`, `Paragraph ${para + 1} of ${n}`)), h('span', { id: 'today' }, todayText())),
-      frText(art.title, 'h1', '')];
+      random && art.topic && h('p', { class: 'topic' }, topicName(art.topic)), frText(art.title, 'h1', '')];
     if (end) {
       markDone();
       if (!readIds.includes(art.id)) { readIds = [...readIds, art.id].slice(-300); store.set('read', readIds); }
@@ -358,7 +417,8 @@
         h('p', { style: 'margin-top:0' }, due ? T(`復習する単語が ${due} 語あります。`, `You have ${pl(due, 'word')} to review.`) : T('いま復習する単語はありません。', 'You have no words to review right now.')),
         h('div', { class: 'act', style: 'flex-wrap:wrap;margin-bottom:12px' },
           due > 0 && h('button', { class: 'btn main', type: 'button', onclick: startReview }, T('復習する', 'Review')),
-          h('button', { class: 'btn' + (due ? '' : ' main'), type: 'button', onclick: () => { art = next; go(0); } }, T('次の記事を読む', 'Next article')))));
+          !random && h('button', { class: 'btn' + (due ? '' : ' main'), type: 'button', onclick: () => start(next) }, T('次の記事を読む', 'Next article')),
+          randomButton(random ? T('ランダムにもう1本読む', 'Another random article') : T('ランダムに1本読む', 'Random article'), random && !due))));
     } else {
       const box = h('div', { class: 'ptr', 'aria-live': 'polite', hidden: true });
       const i = para, a = art;
@@ -464,7 +524,7 @@
 
   /* ---------- 復習 ---------- */
   const STEPS = [0, 1, 3, 7, 14, 30];
-  const back = () => { if (art) go(para); else { listView(); window.scrollTo(0, 0); } };
+  const back = () => { if (art) go(para); else showList(); };
   let queue = [], total = 0, firstOk = 0, missed = new Set();
   function startReview() {
     closePop(); listing = false; screen = startReview; if ($('dlg').open) $('dlg').close();
@@ -604,7 +664,7 @@
   }
   function setLang(id) { settings.lang = id; store.set('settings', settings); applyLang(); screen(); }
 
-  $('home').addEventListener('click', () => { listView(); window.scrollTo(0, 0); });
+  $('home').addEventListener('click', showList);
   $('open-review').addEventListener('click', startReview);
   $('open-cards').addEventListener('click', cardsDialog);
   $('open-settings').addEventListener('click', settingsDialog);
