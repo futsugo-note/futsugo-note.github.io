@@ -1,5 +1,7 @@
 # 仏語ニュース帳
 
+**https://futsugo-note.github.io/**
+
 フランス語のニュースや読み物を12の分野から選んで1段落ずつ読み、単語をタップすると英語と日本語の訳が並んで出る学習アプリです。`python3 server.py` で起動します（標準ライブラリのみ）。
 
 - 単語の訳: 内蔵辞書 → [Wiktionnaire](https://fr.wiktionary.org/)（CC BY-SA）→ [MyMemory](https://mymemory.translated.net/) の機械翻訳
