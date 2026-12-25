@@ -39,7 +39,8 @@
   let progress = store.get('progress', {});           // { id, para }
   let readIds = store.get('read', []);
   let streak = store.get('streak', { n: 0, last: '' });
-  let wordCache = store.get('words', {}), paraCache = store.get('paras', {});
+  // 語 → 候補の配列。配列でないのは、同じつづりの別の単語を見ていなかったころの控えなので使わない
+  let wordCache = Object.fromEntries(Object.entries(store.get('words', {})).filter(([, v]) => Array.isArray(v))), paraCache = store.get('paras', {});
   let articles = [], art = null, para = 0, notice = '';
   const LOCAL = LOCAL_ARTICLES.map(a => ({ id: a.id, local: true, title: a.title, source: a.source, paras: a.paragraphs.map(p => p.fr), tr: a.paragraphs }));
 
@@ -253,8 +254,8 @@
   /* ---------- 翻訳 ---------- */
   class QuotaError extends Error {}
   /* word=true: 利用者投稿の訳は1語だと外れやすい（administré → Medicinal Product）ので、機械翻訳の結果を優先する */
-  async function mymemory(text, to, word) {
-    const d = await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=fr|${to}`);
+  async function mymemory(text, to, word, from = 'fr') {
+    const d = await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
     const t = plain(d.responseData?.translatedText);
     if (d.quotaFinished || Number(d.responseStatus) === 429 || /MYMEMORY WARNING/i.test(t)) throw new QuotaError();
     if (Number(d.responseStatus) !== 200 || !t || /QUERY LENGTH LIMIT|INVALID (?:TARGET|SOURCE)/i.test(t)) throw new Error('mymemory');
@@ -277,14 +278,22 @@
       const secs = fr.split(/(?=^===\s*\{\{S\|)/m).map(s => ({ s, m: s.match(/^===\s*\{\{S\|([^}|]+)\|fr([^}]*)\}\}/) })).filter(x => x.m && WPOS[x.m[1].trim()]);
       const main = secs.find(x => !/flexion/.test(x.m[2]));
       const flex = secs.find(x => /flexion/.test(x.m[2]));
-      const pick = lang => [...new Set([...(main?.s || '').matchAll(new RegExp(`\\{\\{trad[+-]*\\|${lang}\\|([^}|]+)`, 'g'))].map(m => m[1].replace(/[[\]]/g, '').trim()))].slice(0, 3);
+      const pick = (sec, lang) => [...new Set([...sec.matchAll(new RegExp(`\\{\\{trad[+-]*\\|${lang}\\|([^}|]+)`, 'g'))].map(m => m[1].replace(/[[\]]/g, '').trim()).filter(Boolean))].slice(0, 3);
+      // 同じつづりの別の単語（pic = キツツキ／つるはし／頂点）は節が分かれている。訳のある節を3つまで、訳が同じものは1つにする
+      const senses = [];
+      for (const x of secs) {
+        if (/flexion/.test(x.m[2])) continue;
+        const v = { pos: WPOS[x.m[1].trim()], en: pick(x.s, 'en'), ja: pick(x.s, 'ja') };
+        if ((v.en.length || v.ja.length) && !senses.some(o => o.pos === v.pos && (o.en[0] || o.ja[0]) === (v.en[0] || v.ja[0])) && senses.length < 3) senses.push(v);
+      }
       const base = flex?.s.match(/^#\s.*(?:du verbe|de|d[’'])[’' ]*\[\[([^\]|#]+)/im)?.[1];
-      return { title: t, pos: WPOS[(main || flex)?.m[1].trim()] || '', en: pick('en'), ja: pick('ja'), base: base && base !== t ? base : null };
+      return { title: t, pos: senses[0]?.pos || WPOS[(main || flex)?.m[1].trim()] || '', en: senses[0]?.en || [], ja: senses[0]?.ja || [], senses, base: base && base !== t ? base : null };
     }
     return null;
   }
 
-  /* 内蔵辞書にない語。ウィクショナリー → 足りない言語だけ機械翻訳 */
+  /* 内蔵辞書にない語。ウィクショナリー → 足りない言語だけ機械翻訳。候補の配列を返し、同じつづりの別の単語があれば sense を付ける */
+  const isJa = s => /[\u3040-\u30ff\u4e00-\u9fff]/.test(s);
   async function lookupOnline(raw) {
     const w = Lang.norm(raw), lo = w.toLowerCase();
     if (wordCache[w]) return wordCache[w];
@@ -296,22 +305,31 @@
       const guess = !e.base && /[^é]é$/.test(e.title), base = e.base || (guess ? e.title.slice(0, -1) + 'er' : null);
       if (!base) break;
       const inDict = Lang.lookup(base).filter(x => x.lemma === base);
-      if (inDict.length) return (wordCache[w] = { ...inDict[0], note: '変化形' });
+      if (inDict.length) return (wordCache[w] = [{ ...inDict[0], note: '変化形' }]);
       const n = await wiktionnaire([base]).catch(() => null);
       if (guess && !n?.en.length) break;
       note = guess ? '過去分詞' : '変化形';
       e = n || { title: base, pos: e.pos, en: [], ja: [] };
     }
     const lemma = e?.title || lo;
-    const out = { lemma: e ? lemma : w, posName: e?.pos || '', note, en: e?.en.join(', ') || '', ja: e?.ja.join('、') || '', mt: {} };
-    if (out.posName === '動詞' && out.en) out.en = 'to ' + out.en;
-    let quota = false;
-    await Promise.all(['en', 'ja'].filter(l => !out[l]).map(async l => {
-      try { out[l] = await mymemory(out.lemma, l, true); out.mt[l] = true; } catch (x) { quota ||= x instanceof QuotaError; }
-    }));
-    if (!out.en && !out.ja) throw quota ? new QuotaError() : new Error('not found');
-    if (out.en && out.ja) { wordCache = keepLast({ ...wordCache, [w]: out }, 600); store.set('words', wordCache); }
-    return out;
+    const found = e?.senses?.length ? e.senses : [{ pos: e?.pos || '', en: e?.en || [], ja: e?.ja || [] }], many = found.length > 1;
+    let quota = false, failed = false;
+    const mt = async (...a) => { try { return await mymemory(...a); } catch (x) { failed = true; quota ||= x instanceof QuotaError; return ''; } };
+    const list = (await Promise.all(found.map(async v => {
+      const en = (v.pos === '動詞' && v.en.length ? 'to ' : '') + v.en.join(', ');
+      const o = { lemma: e ? lemma : w, posName: v.pos, note, en, ja: v.ja.join('、'), mt: {}, ...(many && { sense: true }) };
+      if (!o.en) { o.en = many ? await mt(v.ja.join('、'), 'en', true, 'ja') : await mt(o.lemma, 'en', true); o.mt.en = !!o.en; }
+      if (!o.ja) {
+        // フランス語の1語だけだと意味を選べず、外れやすい（pic → PIC）。意味が複数あるときは、その意味の英語を並べて訳す
+        const tries = [!many && [o.lemma, 'ja', true], en && [en, 'ja', true, 'en']].filter(Boolean);
+        for (const a of tries) { const t = await mt(...a); if (isJa(t)) { o.ja = t; o.mt.ja = true; break; } }
+      }
+      return o;
+    }))).filter(o => o.en || o.ja);
+    if (list.length === 1) delete list[0].sense;
+    if (!list.length) throw quota ? new QuotaError() : new Error('not found');
+    if (!failed) { wordCache = keepLast({ ...wordCache, [w]: list }, 600); store.set('words', wordCache); }
+    return list;
   }
 
   function chunks(text, max = 460) {
@@ -465,13 +483,13 @@
     pop.style.left = Math.max(12, Math.min(r.left + r.width / 2 - W / 2, document.documentElement.clientWidth - W - 12)) + window.scrollX + 'px';
     pop.style.top = (below ? r.bottom + 8 : r.top - 8 - H) + window.scrollY + 'px';
   }
-  const cardOf = e => cards.find(c => c.fr === e.lemma && c.pos === posName(e));
+  const cardOf = e => cards.find(c => c.fr === e.lemma && c.pos === posName(e) && (!e.sense || c.en === enText(e)));
   function addCard(e, t, text) {
     const surface = Lang.norm(t.s).toLowerCase();
     let from = 0, ctx = text;
     for (const s of Lang.sentences(text)) { if (t.at < from + s.length) { ctx = s; break; } from += s.length; }
     const lead = ctx.length - ctx.trimStart().length;
-    cards.push({ fr: e.lemma, pos: posName(e), en: enText(e), ja: e.ja, mt: e.mt || {}, forms: surface === e.lemma ? [] : [surface], ctx: ctx.trim(), at: t.at - from - lead, len: t.s.length, step: 0, due: Date.now(), added: Date.now() });
+    cards.push({ fr: e.lemma, pos: posName(e), en: enText(e), ja: e.ja, mt: e.mt || {}, forms: surface === e.lemma ? [] : [surface], ctx: ctx.trim(), at: t.at - from - lead, len: t.s.length, step: 0, due: Date.now(), added: Date.now(), ...(e.sense && { sense: true }) });
     saveCards();
   }
   function markSaved() {
@@ -491,7 +509,7 @@
     if (!list.length) {
       pop.replaceChildren(h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, t.s)), h('p', { class: 'form' }, T('調べています…', 'Looking it up…')), x);
       placePop();
-      try { list = [await lookupOnline(t.s)]; }
+      try { list = await lookupOnline(t.s); }
       catch (e) {
         if (seq !== popSeq) return;
         pop.replaceChildren(h('div', { class: 'head' }, h('span', { class: 'lemma', lang: 'fr' }, t.s)),
@@ -501,7 +519,8 @@
       if (seq !== popSeq) return;
     }
     let isNew = false;
-    if (!list.some(cardOf)) { addCard(list[0], t, text); isNew = true; markSaved(); }
+    // 同じつづりの別の単語が並ぶときは、どれが文に合うか分からないので自動では保存しない
+    if (!list.some(cardOf) && !list[0].sense) { addCard(list[0], t, text); isNew = true; markSaved(); }
     const draw = () => {
       const block = (e, i) => {
         const has = cardOf(e);
@@ -513,7 +532,8 @@
             has ? h('button', { type: 'button', onclick: () => { cards = cards.filter(c => c !== has); saveCards(); markSaved(); draw(); } }, isNew ? T('取り消す', 'Undo') : T('単語帳から外す', 'Remove'))
               : h('button', { type: 'button', onclick: () => { addCard(e, t, text); isNew = true; markSaved(); draw(); } }, list.length > 1 ? T('この意味を保存', 'Save this meaning') : T('保存する', 'Save'))));
       };
-      pop.replaceChildren(...list.map(block), h('div', { class: 'reprow' }, reportButton(() => ({ kind: '単語', art, fr: t.s, ctx: sentenceAt(text, t.at),
+      const choose = list[0].sense && !list.some(cardOf) && h('p', { class: 'note choose' }, T('同じつづりの別の単語があります。文に合う意味を選んで保存してください。', 'Several words share this spelling. Save the meaning that fits the sentence.'));
+      pop.replaceChildren(...[choose].filter(Boolean), ...list.map(block), h('div', { class: 'reprow' }, reportButton(() => ({ kind: '単語', art, fr: t.s, ctx: sentenceAt(text, t.at),
         items: list.map(e => ({ lemma: e.lemma, pos: posName(e), en: enText(e), ja: e.ja, mt: e.mt, source: sourceOf(e) })) }))), x);
       placePop();
     };
@@ -678,12 +698,16 @@
   /* 保存済みの単語の訳を、いまの辞書に合わせる（誤訳を直したとき、保存した人の単語帳にも届くように）。復習の進み具合は変えない */
   function syncCards() {
     const fits = (c, e) => !c.pos || posName(e) === c.pos || (c.pos === '名詞' && ['m', 'f'].includes(e.pos));   // 辞書にない語は「名詞」とだけ保存されている
+    const words = s => new Set(s.toLowerCase().match(/\b(?!(?:the|and|also|for|with)\b)[a-z]{3,}/g));
+    const near = (c, e) => { const a = words(c.en); return [...words(enText(e))].some(x => a.has(x)); };
     let changed = false;
     for (const c of [...cards]) {
-      const hits = Lang.lookup(c.fr).filter(e => e.lemma === c.fr), e = hits.find(e => posName(e) === c.pos) || hits.find(e => fits(c, e));
+      const hits = Lang.lookup(c.fr).filter(e => e.lemma === c.fr && fits(c, e));
+      // 同じつづりの別の単語（manche = 袖／柄）を取り違えないよう、意味が重なるものを優先する。選んで保存した意味は、重なるものがなければそのまま残す
+      const e = (!c.sense && hits.find(e => posName(e) === c.pos)) || hits.find(e => near(c, e)) || (!c.sense && hits.length === 1 && hits[0]);
       if (!e || (c.pos === posName(e) && c.en === enText(e) && c.ja === e.ja)) continue;
       if (cards.some(x => x !== c && x.fr === c.fr && x.pos === posName(e))) cards = cards.filter(x => x !== c);   // 直った訳でもう保存し直してある
-      else Object.assign(c, { pos: posName(e), en: enText(e), ja: e.ja, mt: {} });
+      else Object.assign(c, { pos: posName(e), en: enText(e), ja: e.ja, mt: {}, sense: undefined });
       changed = true;
     }
     if (changed) store.set('cards', cards);

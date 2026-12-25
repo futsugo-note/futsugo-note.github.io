@@ -305,6 +305,23 @@ commission;f;commission, committee;委員会
 comité;m;committee;委員会
 sommet;m;summit, top;首脳会議、頂上
 pic;m;peak, high point (bird: woodpecker);ピーク、頂点、山頂（鳥ならキツツキ）
+mousse;f;foam, moss, mousse;泡、苔（こけ）、ムース
+vase;m;vase;花瓶
+vase;f;mud, silt;泥
+manche;f;sleeve, round of a match (la Manche = the English Channel);袖、試合の1セット（la Manche = 英仏海峡）
+manche;m;handle;柄、取っ手
+moule;f;mussel;ムール貝
+moule;m;mould, baking tin;型、焼き型
+greffe;f;transplant, graft;移植、接ぎ木
+greffe;m;court registry;裁判所の書記課
+bar;m;bar, counter (fish: sea bass);バー、カウンター（魚ならスズキの仲間）
+louer;v;rent, hire (also: praise);借りる、貸す（「ほめる」の意味もある）
+timbre;m;stamp (of a voice: tone);切手、印（声なら音色）
+palme;f;palm leaf, flipper (la Palme d'or = top prize at Cannes);ヤシの葉、足ひれ（la Palme d'or = カンヌ映画祭の最高賞）
+poêle;f;frying pan;フライパン
+poêle;m;stove;ストーブ
+voile;f;sail, sailing;帆、ヨット競技
+voile;m;veil, headscarf;ベール、スカーフ
 accord;m;agreement;合意、協定
 traité;m;treaty;条約
 texte;m;text, bill;文章、法案
