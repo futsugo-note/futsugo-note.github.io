@@ -359,7 +359,8 @@
         box.replaceChildren(h('span', { class: 'note' }, '翻訳しています…'));
         try {
           const t = await translatePara(a, i);
-          box.replaceChildren(two(t.en, t.ja), t.mt ? h('span', { class: 'mt' }, '機械翻訳（MyMemory）です。不自然な訳や誤訳が混じることがあります。') : '');
+          box.replaceChildren(two(t.en, t.ja), t.mt ? h('span', { class: 'mt' }, '機械翻訳（MyMemory）です。不自然な訳や誤訳が混じることがあります。') : '',
+            h('div', { class: 'reprow' }, reportButton(() => ({ kind: '段落', art: a, fr: a.paras[i], items: [{ en: t.en, ja: t.ja, source: t.mt ? '機械翻訳' : '内蔵の読み物' }] }))));
           box.dataset.ok = '1';
         } catch (e) {
           const g = l => h('a', { href: `https://translate.google.com/?sl=fr&tl=${l}&op=translate&text=${encodeURIComponent(a.paras[i])}`, target: '_blank', rel: 'noopener noreferrer' }, l === 'en' ? '英語' : '日本語');
@@ -441,7 +442,8 @@
             has ? h('button', { type: 'button', onclick: () => { cards = cards.filter(c => c !== has); saveCards(); markSaved(); draw(); } }, isNew ? '取り消す' : '単語帳から外す')
               : h('button', { type: 'button', onclick: () => { addCard(e, t, text); isNew = true; markSaved(); draw(); } }, list.length > 1 ? 'この意味を保存' : '保存する')));
       };
-      pop.replaceChildren(...list.map(block), x);
+      pop.replaceChildren(...list.map(block), h('div', { class: 'reprow' }, reportButton(() => ({ kind: '単語', art, fr: t.s, ctx: sentenceAt(text, t.at),
+        items: list.map(e => ({ lemma: e.lemma, pos: posName(e), en: enText(e), ja: e.ja, mt: e.mt, source: sourceOf(e) })) }))), x);
       placePop();
     };
     draw();
@@ -488,7 +490,7 @@
       out.replaceChildren(h('div', { class: 'res' },
         h('p', { class: g === 'wrong' ? 'bad' : 'good' }, { exact: '正解です', accent: '正解です（アクセント記号に注意）', wrong: ans ? '不正解です。あとでもう一度出ます' : 'あとでもう一度出ます' }[g]),
         h('p', {}, h('span', { class: 'lemma', lang: 'fr' }, c.fr), ' ', h('span', { class: 'pos-tag' }, c.pos)),
-        h('div', { class: 'act' }, next)));
+        h('div', { class: 'act' }, next), h('div', { class: 'reprow' }, reportButton(() => cardAbout(c)))));
       next.focus();
     }
     $('view').replaceChildren(h('div', { class: 'bar' }, h('i', { style: `width:${(total - left) / total * 100}%` })),
@@ -509,12 +511,57 @@
     if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
-  $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+  // 書きかけの報告があるときは、枠の外に触れただけでは閉じない
+  $('dlg').addEventListener('click', e => { if (e.target === $('dlg') && !$('dlg').querySelector('textarea')?.value.trim()) $('dlg').close(); });
+
+  /* ---------- 報告（Google Apps Script 経由で作成者のシートに届く） ---------- */
+  const REPORT_URL = 'https://script.google.com/macros/s/AKfycbwHLUmyVky7w7B1bf5nNncYPvEPhvHF1A0SAqXZe4jMFHg49JtU3C4FIuuVWUPo2amc/exec';
+  const sourceOf = e => e.mt?.en || e.mt?.ja ? '機械翻訳' : e.posName === undefined || Lang.lookup(e.lemma).some(x => x.lemma === e.lemma && posName(x) === e.posName) ? '内蔵辞書' : 'ウィクショナリー';
+  const sentenceAt = (text, at) => { let from = 0; for (const s of Lang.sentences(text)) { if (at < from + s.length) return s.trim(); from += s.length; } return text; };
+  async function sendReport(data) {
+    const c = new AbortController(), timer = setTimeout(() => c.abort(), 25000);
+    try {
+      // text/plain なら事前確認の通信が要らず、Apps Script でも受け取れる
+      const res = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: c.signal });
+      const d = await res.json();
+      if (!d.ok) throw new Error(d.error || 'failed');
+    } finally { clearTimeout(timer); }
+  }
+  /* about: {kind, fr, items:[{lemma, pos, en, ja, mt, source}], ctx}。art は単語帳・復習からの報告では付けない（いま開いている記事とは限らないため） */
+  function reportDialog(about, done) {
+    const isTr = about.kind !== '要望・不具合', id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const points = isTr ? ['英語の訳', '日本語の訳', ...(about.kind === '単語' ? ['品詞・もとの形'] : [])] : [];
+    const boxes = points.map(p => h('input', { type: 'checkbox', value: p }));
+    const text = h('textarea', { id: 'rep-text', rows: '4', maxlength: '1000', placeholder: isTr ? '例: ここでは「〜」という意味だと思います' : '例: この分野の記事も読みたいです' });
+    const msg = h('p', { class: 'note', role: 'status' }), send = h('button', { class: 'btn main wide', type: 'submit' }, '送信');
+    const form = h('form', { class: 'report', onsubmit: async e => {
+      e.preventDefault();
+      const picked = boxes.filter(b => b.checked).map(b => b.value), comment = text.value.trim();
+      if (!picked.length && !comment) { msg.textContent = isTr ? 'おかしい所を選ぶか、気づいた点を書いてください。' : '内容を書いてください。'; return; }
+      send.disabled = true; msg.textContent = '送信しています…';
+      const join = f => about.items.map(f).filter(Boolean).join(' ／ ');
+      try {
+        await sendReport({ id, kind: about.kind, fr: about.fr, en: join(x => x.en), ja: join(x => x.ja), source: [...new Set(about.items.map(x => x.source))].join('、'),
+          lemma: join(x => x.lemma && `${x.lemma}（${x.pos}）`), points: picked.join('、'), comment, ctx: about.ctx || '', article: about.art ? `${about.art.title}（${about.art.source}）` : '', url: about.art?.url || '' });
+        if (!form.isConnected) return;
+        form.replaceChildren(h('p', { role: 'status' }, '送りました。ありがとうございます。'), h('button', { class: 'btn main', type: 'button', onclick: done || (() => $('dlg').close()) }, done ? '単語帳に戻る' : '閉じる'));
+        form.querySelector('button').focus();
+      } catch { send.disabled = false; msg.textContent = '送信できませんでした。通信状況を確認して、もう一度送ってください。'; }
+    } },
+      isTr && h('div', { class: 'about' }, h('p', { lang: 'fr', class: about.kind === '単語' ? 'lemma' : 'ctx' }, about.fr), ...about.items.map(x => h('div', {}, about.items.length > 1 && h('p', { class: 'note' }, h('span', { lang: 'fr' }, x.lemma), ` ${x.pos}`), two(x.en, x.ja, x.mt)))),
+      isTr && h('fieldset', {}, h('legend', {}, 'おかしい所'), points.map((p, i) => h('label', {}, boxes[i], p))),
+      h('label', { for: 'rep-text' }, isTr ? '気づいた点や、正しいと思う訳（書かなくても送れます）' : 'こうなってほしい、うまく動かない、など'), text,
+      h('p', { class: 'note' }, isTr ? '上の内容と、元の文、記事の題名と URL が、このアプリの作成者に届きます。名前は送りません。' : '書いた内容と、開いている記事があればその題名と URL が、このアプリの作成者に届きます。名前や単語帳の中身は送りません。'), send, msg);
+    dialog(isTr ? '訳の誤りを報告' : '要望や不具合を送る', form);
+  }
+  const reportButton = (about, label = '訳の誤りを報告', done) => h('button', { class: 'rep', type: 'button', onclick: () => reportDialog(about(), done) }, label);
+  const cardAbout = c => ({ kind: '単語', fr: c.fr, ctx: c.ctx, items: [{ lemma: c.fr, pos: c.pos, en: c.en, ja: c.ja, mt: c.mt, source: sourceOf({ lemma: c.fr, posName: c.pos, mt: c.mt }) }] });
   function cardsDialog() {
     const list = [...cards].sort((a, b) => b.added - a.added);
     dialog(`単語帳（${cards.length}語）`, ...(list.length ? list.map(c => h('div', { class: 'row' },
       h('div', { class: 't' }, h('strong', { lang: 'fr' }, c.fr), h('small', {}, `${c.pos}・次の復習 ${c.due <= Date.now() ? 'いま' : jaDate(c.due)}`), two(c.en, c.ja, c.mt)),
-      h('button', { class: 'del', type: 'button', 'aria-label': `${c.fr} を削除`, onclick: () => { cards = cards.filter(x => x !== c); saveCards(); markSaved(); cardsDialog(); } }, '削除')))
+      h('div', { class: 'side' }, h('button', { class: 'del', type: 'button', 'aria-label': `${c.fr} を削除`, onclick: () => { cards = cards.filter(x => x !== c); saveCards(); markSaved(); cardsDialog(); } }, '削除'),
+        reportButton(() => cardAbout(c), '報告', cardsDialog))))
       : [h('p', { class: 'note' }, 'まだ単語がありません。記事の単語をタップすると、ここに保存されます。')]));
   }
   function settingsDialog() {
@@ -525,7 +572,8 @@
     let changed = false;
     dialog('設定', h('p', { class: 'note', style: 'margin:8px 0 0' }, '「いろいろ」に入れる分野。毎日3分野ずつ入れ替わります。'), ...TOPICS.map(box),
       h('p', { class: 'note' }, '「やさしい百科」は、子ども向けの百科事典 Vikidia（CC BY-SA）の記事です。'),
-      h('p', { class: 'note' }, '単語の訳は内蔵辞書から出します。載っていない語だけ、フランス語版ウィクショナリー（CC BY-SA）と MyMemory の機械翻訳に問い合わせます。単語帳はこのブラウザの中だけに保存されます。'));
+      h('p', { class: 'note' }, '単語の訳は内蔵辞書から出します。載っていない語だけ、フランス語版ウィクショナリー（CC BY-SA）と MyMemory の機械翻訳に問い合わせます。単語帳はこのブラウザの中だけに保存されます。'),
+      reportButton(() => ({ kind: '要望・不具合', art, fr: '', items: [] }), '要望や不具合を送る'));
     $('dlg').addEventListener('close', () => { if (changed && settings.topic === 'mix' && !art) load(); }, { once: true });
   }
 

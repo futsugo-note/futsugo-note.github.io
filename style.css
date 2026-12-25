@@ -140,3 +140,22 @@ label.row strong{font:600 15px/1.6 var(--sans)}
 .res .good{color:var(--ok);font-weight:600}
 .res .bad{color:var(--red);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .2s}}
+
+/* 報告 */
+.rep{color:var(--muted);font-size:13px;min-height:40px;padding:0 6px;margin-left:-6px;text-decoration:underline;text-underline-offset:3px}
+.rep:hover{color:var(--blue)}
+.reprow{margin-top:6px}
+.side{display:flex;flex-direction:column;align-items:flex-end}
+.side .rep{margin:0}
+.report{padding:8px 0 4px}
+.report .about{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:28dvh;overflow:auto}
+.report .about p{margin:0 0 6px}
+.report .about .lemma{font:600 20px/1.3 var(--serif)}
+.report .about .ctx{font:16px/1.6 var(--serif)}
+.report fieldset{border:0;padding:0;margin:16px 0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.report legend{padding:0;font-weight:600;font-size:14px}
+.report fieldset label{display:flex;align-items:center;gap:8px;min-height:44px}
+.report fieldset input{width:20px;height:20px;accent-color:var(--blue)}
+.report label[for]{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.report textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.6;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.report .btn{width:100%}
