@@ -1,5 +1,5 @@
 /* 通信できればいつも新しい方を使い、できないときだけ控えを出す */
-const C = 'fnews-v2';
+const C = 'fnews-v3';
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'style.css', 'dict.js', 'lang.js', 'articles.js', 'topics.js', 'app.js', 'icon.svg', 'manifest.webmanifest'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

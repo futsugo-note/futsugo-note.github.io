@@ -81,11 +81,23 @@
   }
   const plain = s => new DOMParser().parseFromString(s || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 
-  async function viaConverter(url) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  /* 変換サービス（rss2json）。続けざまに頼むと 429 で断られるので、1つずつ間をあけて頼む。
+     待っている間に別の分野へ移ったら（alive が false）、頼まずにやめる */
+  let turn = Promise.resolve();
+  function viaConverter(url, alive) {
     const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url);
-    const d = await get(u).catch(async e => { if (!/429/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 2500)); return get(u); });
-    if (d.status !== 'ok') throw new Error(d.message || 'rss2json');
-    return d.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z'), html: (i.content || '').length > (i.description || '').length ? i.content : i.description }));
+    const job = turn.then(async () => {
+      for (let i = 0; ; i++) {
+        if (!alive()) throw new Error('stale');
+        try { return await get(u); } catch (e) { if (i === 2 || !/429/.test(e.message)) throw e; await sleep(2500 * (i + 1)); }
+      }
+    });
+    turn = job.catch(() => {}).then(() => sleep(900));
+    return job.then(d => {
+      if (d.status !== 'ok') throw new Error(d.message || 'rss2json');
+      return d.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z'), html: (i.content || '').length > (i.description || '').length ? i.content : i.description }));
+    });
   }
   /* RSS と Atom の両方を読む */
   async function direct(url) {
@@ -97,10 +109,10 @@
   }
   /* 手元の server.py があればそれに頼み、なければ変換サービスを使う（新しい配信元を続けて頼むと断られる） */
   const LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
-  async function fetchItems(f) {
+  async function fetchItems(f, alive) {
     if (f.cors) return direct(f.url);
     if (LOCAL_HOST) try { return await direct('feed?url=' + encodeURIComponent(f.url)); } catch { /* 変換サービスへ */ }
-    return viaConverter(f.url);
+    return viaConverter(f.url, alive);
   }
   /* 1日1回だけ取りに行き、失敗したら前に取れたものを使う */
   async function daily(key, force, load) {
@@ -109,7 +121,7 @@
     try { const items = await load(); if (!items.length) throw new Error('empty'); store.set(key, { day: dayKey(), items }); return items; }
     catch (e) { if (old) return old.items; throw e; }
   }
-  const fetchFeed = (f, topic, force) => daily('f3.' + f.id, force, async () => (await fetchItems(f))
+  const fetchFeed = (f, topic, force, alive) => daily('f3.' + f.id, force, async () => (await fetchItems(f, alive))
     .map(i => ({ id: f.id + ':' + i.link, topic: topic.id, title: tidy(plain(i.title)), source: f.name, date: i.date || null, url: /^https?:\/\//.test(i.link) ? i.link : '', paras: paragraphs(i.html) }))
     .filter(a => a.title && a.paras.length).sort((a, b) => (b.paras.length > 2) - (a.paras.length > 2)));
 
@@ -127,38 +139,50 @@
   const dayNo = () => Math.round((Date.parse(dayKey()) || 0) / DAY);
   const wikiPick = (t, n) => Array.from({ length: Math.min(n, t.wiki.length) }, (_, i) => t.wiki[(dayNo() * n + i) % t.wiki.length]);
 
-  /* その分野で出す記事を集める。返り値は [記事の束…]、失敗は fail に名前を入れる */
-  async function gather(id, force, fail) {
-    const grab = async (f, t, n) => { try { return (await fetchFeed(f, t, force)).slice(0, n); } catch { fail.push(f.name); return []; } };
+  /* その分野で出す記事の束（それぞれ別々に届く）と、全部そろったときの並べ方 */
+  function gather(id, force, fail, alive) {
+    const grab = async (f, t, n) => { try { return (await fetchFeed(f, t, force, alive)).slice(0, n); } catch { fail.push(f.name); return []; } };
     const wiki = async (t, n) => (await Promise.all(wikiPick(t, n).map(w => wikiItem(w, t).catch(() => [])))).flat();
     if (id !== 'mix') {
       const t = TOPICS.find(x => x.id === id);
-      const got = await Promise.all([...t.feeds.map(f => grab(f, t, f.full ? 10 : 6)), wiki(t, 3)]);
-      const w = got.pop(), full = got.flat().filter(a => a.paras.length > 2), rest = got.flat().filter(a => a.paras.length <= 2);
-      return [...full, ...w, ...rest];
+      const order = gs => { const all = gs.flat(), full = a => a.paras.length > 2, easy = a => a.id.startsWith('w:'); return [...all.filter(a => full(a) && !easy(a)), ...all.filter(easy), ...all.filter(a => !full(a) && !easy(a))]; };
+      return { parts: [...t.feeds.map(f => grab(f, t, f.full ? 10 : 6)), wiki(t, 3)], order };
     }
     // いろいろ: ニュース1つ＋日替わりの3分野＋百科2本を、分野が続かないように並べる
     const on = TOPICS.filter(t => !settings.off.includes(t.id)), pool = on.length ? on : TOPICS;
     const news = pool.find(t => t.id === 'news'), rest = pool.filter(t => t !== news), n = dayNo() * 3;
     const at = k => rest[(n + k) % rest.length];
     const three = [...new Set([0, 1, 2].filter(() => rest.length).map(at))], easy = [...new Set([3, 4].filter(() => rest.length).map(at))];
-    const groups = await Promise.all([...three.map(t => grab(t.feeds[0], t, 3)), ...easy.map(t => wiki(t, 1)), ...(news ? [grab(news.feeds[0], news, 3)] : [])]);
-    const out = [];
-    for (let i = 0; i < 3; i++) for (const g of groups) if (g[i]) out.push(g[i]);
-    return out;
+    const parts = [...three.map(t => grab(t.feeds[0], t, 3)), ...easy.map(t => wiki(t, 1)), ...(news ? [grab(news.feeds[0], news, 3)] : [])];
+    return { parts, order: gs => [0, 1, 2].flatMap(i => gs.map(g => g[i]).filter(Boolean)) };
   }
-  let loadSeq = 0;
+  /* 届いたものから出す。先に出した記事の位置は動かさず、あとから届いた分は下に足す */
+  let loadSeq = 0, loading = false;
   async function load(force, resume) {
-    const seq = ++loadSeq, fail = [];
-    notice = ''; art = null; articles = [];
-    listView(true);
-    const got = await gather(settings.topic, force, fail);
-    if (seq !== loadSeq) return;
-    if (!got.length) notice = '記事を取得できませんでした。内蔵の読み物を表示しています。';
-    else if (fail.length) notice = `${[...new Set(fail)].join('、')} の記事は取得できませんでした。`;
-    articles = got.length ? got : LOCAL;
+    const seq = ++loadSeq, alive = () => seq === loadSeq, fail = [];
+    notice = ''; art = null; articles = []; loading = true;
+    listView();
+    const { parts, order } = gather(settings.topic, force, fail, alive);
+    const got = [], shown = new Set();
+    let started = false;
+    const flush = () => {
+      if (!alive()) return;
+      const fresh = order(got.filter(Boolean)).filter(a => !shown.has(a.id));
+      fresh.forEach(a => shown.add(a.id)); articles.push(...fresh);
+      if (listing && (fresh.length || !loading)) listView();
+    };
+    const all = Promise.all(parts.map((p, i) => p.then(g => { got[i] = g; if (started) flush(); })));
+    await Promise.race([all, sleep(1500)]);
+    if (!alive()) return;
+    started = true; flush();
     const a = resume && articles.find(x => x.id === progress.id);
-    if (a && progress.para > 0 && progress.para < a.paras.length) open(a, progress.para); else listView();
+    if (a && listing && progress.para > 0 && progress.para < a.paras.length) open(a, progress.para);
+    await all;
+    if (!alive()) return;
+    loading = false;
+    if (!articles.length) { articles = LOCAL; notice = '記事を取得できませんでした。内蔵の読み物を表示しています。'; }
+    else if (fail.length) notice = `${[...new Set(fail)].join('、')} の記事は取得できませんでした。`;
+    if (listing) listView();
   }
 
   /* ---------- 翻訳 ---------- */
@@ -281,17 +305,21 @@
       return el;
     }));
   }
+  /* ---------- 記事の一覧 ---------- */
+  let listing = false;
   const topicName = id => TOPICS.find(t => t.id === id)?.name || '';
-  function listView(loading) {
-    closePop(); art = null;
+  function listView() {
+    closePop(); art = null; listing = true;
     const chip = (id, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(settings.topic === id), onclick: () => { settings.topic = id; store.set('settings', settings); load(); } }, name);
     const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '分野' }, chip('mix', 'いろいろ'), TOPICS.map(t => chip(t.id, t.name)));
     const mix = settings.topic === 'mix';
     const row = a => h('button', { class: 'row', type: 'button', onclick: () => { art = a; go(0); } },
       h('span', { class: 't' }, mix && a.topic && h('small', { class: 'topic' }, topicName(a.topic)), h('strong', { lang: 'fr' }, a.title),
         h('small', {}, [a.source, a.date && jaDate(a.date), a.paras.length > 2 ? `${a.paras.length}段落` : '要約のみ', readIds.includes(a.id) && '読了'].filter(Boolean).join('・'))));
-    $('view').replaceChildren(...[chips, notice && h('p', { class: 'warn', role: 'status' }, notice),
-      loading ? h('p', { class: 'note', role: 'status' }, '記事を読み込んでいます…') : h('div', { class: 'list' }, articles.map(row)),
+    const warn = notice && h('p', { class: 'warn', role: 'status' }, notice), local = articles === LOCAL;
+    $('view').replaceChildren(...[chips, local && warn,
+      articles.length > 0 && h('div', { class: 'list' }, articles.map(row)),
+      loading ? h('p', { class: 'note', role: 'status' }, articles.length ? '続きを読み込んでいます…' : '記事を読み込んでいます…') : !local && warn,
       !loading && h('button', { class: 'btn', type: 'button', onclick: () => load(true) }, '最新の記事を取り直す')].filter(Boolean));
     const on = chips.querySelector('[aria-pressed=true]');       // スマホでは横に流れるので、選んだ分野が見える位置へ
     if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 60;
@@ -303,7 +331,7 @@
   function go(p) { para = p; reader(); window.scrollTo(0, 0); $('view').focus({ preventScroll: true }); }
 
   function reader() {
-    closePop();
+    closePop(); listing = false;
     progress = { id: art.id, para }; store.set('progress', progress);
     const n = art.paras.length, end = para >= n;
     const pick = h('button', { class: 'pick', type: 'button', onclick: () => { listView(); window.scrollTo(0, 0); } },
@@ -338,7 +366,8 @@
           box.replaceChildren(h('span', { class: 'note' }, e instanceof QuotaError ? 'きょうの無料翻訳の上限に達しました。' : '翻訳を取得できませんでした。', 'Google 翻訳で開く: ', g('en'), ' ／ ', g('ja')));
         }
       } }, 'この段落の訳を見る');
-      kids.push(h('div', { class: 'para' }, frText(art.paras[para], 'p', 'fr'),
+      kids.push(!cards.length && h('p', { class: 'note', style: 'margin:0 0 12px' }, '単語をタップすると、英語と日本語の訳が出ます。'),
+        h('div', { class: 'para' }, frText(art.paras[para], 'p', 'fr'),
         h('div', { class: 'foot' }, btn, art.url && h('a', { href: art.url, target: '_blank', rel: 'noopener noreferrer' }, '元の記事')), box));
     }
     kids.push(h('div', { class: 'nav' }, h('div', {},
@@ -426,7 +455,7 @@
   const back = () => { if (art) go(para); else { listView(); window.scrollTo(0, 0); } };
   let queue = [], total = 0, firstOk = 0, missed = new Set();
   function startReview() {
-    closePop(); if ($('dlg').open) $('dlg').close();
+    closePop(); listing = false; if ($('dlg').open) $('dlg').close();
     queue = dueCards().sort((a, b) => a.due - b.due); total = queue.length; firstOk = 0; missed = new Set();
     if (total) return quiz();
     const next = cards.length ? Math.min(...cards.map(c => c.due)) : 0;
