@@ -5,7 +5,7 @@ DICT_SRC.trim().split('\n').forEach((l, i) => { const n = l.split(';').length; a
 Lang.build(DICT_SRC);
 const first = w => { const h = Lang.lookup(w)[0]; return h ? h.lemma : null; };
 const cases = {
-  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle',
+  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette',
   aideraient: 'aider', affaibli: 'affaiblir', est: 'être', a: 'avoir', suis: 'être', été: 'être', fait: 'faire', prendraient: 'prendre',
   appelle: 'appeler', rejette: 'rejeter', achètent: 'acheter', mènera: 'mener', espère: 'espérer', protègent: 'protéger', célébrée: 'célébrer',
   menaçait: 'menacer', annonça: 'annoncer', engageons: 'engager', envoie: 'envoyer', enverra: 'envoyer', paie: 'payer', reçu: 'recevoir',

@@ -1357,6 +1357,7 @@ laboratoire;m;laboratory;研究所、実験室
 ingénieur;M;engineer;技術者
 parfum;m;perfume, flavour;香水、香り
 odeur;f;smell;におい
+mouillette;f;scent strip, perfume blotter (with a boiled egg: strip of bread to dip);香りを試す細長い紙、ムエット（半熟卵なら、浸して食べる細長いパン）
 chaleur;f;heat, warmth;暑さ、熱
 chauffage;m;heating;暖房
 glace;f;ice, ice cream;氷、アイスクリーム
