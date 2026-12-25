@@ -329,6 +329,7 @@ maternel;a;maternal, motherly;母の、母親らしい
 serre;f;greenhouse (plural also: talons);温室（複数形なら猛禽の爪も）
 serrer;v;squeeze, tighten;締める、握りしめる
 pondre;v;lay (eggs);（卵を）産む
+imposant;a;imposing, huge;とても大きく目立つ、威厳のある
 voile;f;sail, sailing;帆、ヨット競技
 voile;m;veil, headscarf;ベール、スカーフ
 accord;m;agreement;合意、協定

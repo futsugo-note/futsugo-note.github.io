@@ -28,7 +28,7 @@
   const gram = s => T(s, Lang.gramEn(s));
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const dots = a => a.filter(Boolean).join(T('・', ' · '));
-  const srcName = s => T(s, { やさしい百科: 'Easy encyclopedia', 内蔵の読み物: 'Built-in story' }[s] || s);
+  const srcName = s => T(s, { やさしい百科: 'Easy encyclopedia', 名詩: 'Classic poems', 内蔵の読み物: 'Built-in story' }[s] || s);
   const mdDate = t => { const d = new Date(t); return isNaN(d) ? '' : T(`${d.getMonth() + 1}月${d.getDate()}日`, d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); };
 
   /* ---------- 状態 ---------- */
@@ -137,6 +137,7 @@
   /* 2ページ目以降（f.paged のある配信元だけ）は開いている間だけ覚えておく。localStorage に入れると、単語帳の保存領域がなくなりかねない */
   const older = new Map();
   async function fetchFeed(f, topic, force, alive, page = 1) {
+    if (f.poems) return POEMS.map((_, i) => POEMS[(dayNo() * 5 + i) % POEMS.length]).map(p => ({ id: 'p:' + p.title, topic: topic.id, title: p.title, source: p.author, date: null, url: p.url, paras: p.paras }));
     if (page === 1) return daily('f3.' + f.id, force, () => readFeed(f, topic, alive));
     const key = f.id + '#' + page;
     if (!older.has(key)) older.set(key, await readFeed({ ...f, url: f.url + (f.url.includes('?') ? '&' : '?') + f.paged + '=' + page }, topic, alive));
@@ -181,7 +182,7 @@
     if (id !== 'mix') {
       const t = TOPICS.find(x => x.id === id);
       const order = gs => { const all = gs.flat(), full = a => a.paras.length > 2, easy = a => a.id.startsWith('w:'); return [...all.filter(a => full(a) && !easy(a)), ...all.filter(easy), ...all.filter(a => !full(a) && !easy(a))]; };
-      return { parts: [...t.feeds.map(f => grab(f, t, f.full ? 10 : 6)), wiki(t, 3)], order };
+      return { parts: [...t.feeds.map(f => grab(f, t, f.poems ? 5 : f.full ? 10 : 6)), wiki(t, 3)], order };
     }
     // いろいろ: ニュース1つ＋日替わりの3分野＋百科2本を、分野が続かないように並べる（「ほかの記事を見る」で次の3分野に進む）
     const on = TOPICS.filter(t => !settings.off.includes(t.id)), pool = on.length ? on : TOPICS;
@@ -667,7 +668,7 @@
     const box = t => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: !settings.off.includes(t.id), onchange: e => {
       settings.off = e.target.checked ? settings.off.filter(x => x !== t.id) : [...settings.off, t.id];
       store.set('settings', settings); changed = true;
-    } }), h('span', { class: 't' }, h('strong', {}, tName(t)), h('small', {}, [...new Set(t.feeds.map(f => f.name + (f.full ? T('（全文）', ' (full text)') : '')))].concat(t.wiki.length ? T('やさしい百科（全文）', 'Easy encyclopedia (full text)') : []).join(T('、', ', ')))));
+    } }), h('span', { class: 't' }, h('strong', {}, tName(t)), h('small', {}, [...new Set(t.feeds.map(f => srcName(f.name) + (f.full ? T('（全文）', ' (full text)') : '')))].concat(t.wiki.length ? T('やさしい百科（全文）', 'Easy encyclopedia (full text)') : []).join(T('、', ', ')))));
     let changed = false;
     const langs = h('fieldset', { class: 'langs' }, h('legend', {}, T('表示の言語 / Language', 'Language / 表示の言語')),
       [['ja', '日本語'], ['en', 'English']].map(([id, name]) => h('button', { type: 'button', class: 'chip', lang: id, 'aria-pressed': String(settings.lang === id), onclick: () => { setLang(id); settingsDialog(); } }, name)),

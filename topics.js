@@ -1,6 +1,7 @@
 /* 分野と記事の取得先。feeds の先頭は「いろいろ」にも使う。
    full = 全文が読める / cors = ブラウザから直接読める（変換サービス不要）
    paged = 古い記事のページを取るときの引数名（?page=2 など）。「ほかの記事を見る」で使う。ない配信元は1ページ分だけ
+   poems = poems.js の詩（通信なし）。日替わりで順番を変える
    wiki = Vikidia（子ども向けのやさしい百科、CC BY-SA）の見出し。日替わりで出す */
 const CONV = 'https://theconversation.com/fr/';
 const TOPICS = [
@@ -13,6 +14,10 @@ const TOPICS = [
     { id: 'rfi-culture', name: 'RFI Culture', url: 'https://www.rfi.fr/fr/culture/rss' },
     { id: 'beauxarts', name: 'Beaux Arts', paged: 'paged', url: 'https://www.beauxarts.com/feed/' }],
     wiki: "La Joconde|Vincent Van Gogh|Claude Monet|Impressionnisme|Musée d'Orsay|Astérix et Obélix|Les Aventures de Tintin|Le Petit Prince|Victor Hugo|Molière|Jules Verne|Cinéma|Georges Méliès|Édith Piaf|Opéra Garnier|Jazz|Piano|Bande dessinée" },
+  { id: 'lettres', name: '文学・詩', en: 'Literature & poetry', feeds: [
+    { id: 'conv-lettres', name: 'The Conversation', full: true, paged: 'page', url: 'https://theconversation.com/topics/litterature-20412/articles.atom' },
+    { id: 'poemes', name: '名詩', full: true, poems: true }],
+    wiki: "Charles Baudelaire|Arthur Rimbaud|Paul Verlaine|Jean de La Fontaine|Les Misérables|Poésie|Fable|Charles Perrault|George Sand|Émile Zola|Honoré de Balzac|Gustave Flaubert|Guillaume Apollinaire|Jacques Prévert|Albert Camus|Antoine de Saint-Exupéry|Conte|Le Petit Chaperon rouge|Pierre de Ronsard|Voltaire|Alexandre Dumas|Roman policier|Agatha Christie" },
   { id: 'science', name: '科学・技術', en: 'Science & tech', feeds: [
     { id: 'conv-techno', name: 'The Conversation', full: true, paged: 'page', url: CONV + 'technologie/articles.atom' },
     { id: 'monde-sciences', name: 'Le Monde Sciences', url: 'https://www.lemonde.fr/sciences/rss_full.xml' },
