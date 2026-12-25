@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>仏語ニュース帳</title>
+<meta name="description" content="フランス語のニュースを1段落ずつ読み、単語をタップすると英語と日本語の訳が並んで出る学習アプリ。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5fa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11141b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="仏語ニュース">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" type="button">仏語ニュース帳</button>
+  <span class="streak" id="streak"></span>
+  <nav>
+    <button type="button" id="open-review">復習<b id="due"></b></button>
+    <button type="button" id="open-cards">単語帳<b id="count"></b></button>
+    <button type="button" id="open-settings">設定</button>
+  </nav>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="pop" role="dialog" aria-label="単語の訳" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="dict.js"></script>
+<script src="lang.js"></script>
+<script src="articles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "仏語ニュース帳",
+  "short_name": "仏語ニュース",
+  "description": "フランス語のニュースを読み、単語の英語訳と日本語訳を並べて見る",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#f3f5fa",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
