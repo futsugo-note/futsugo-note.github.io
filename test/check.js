@@ -8,12 +8,13 @@ const cases = {
   aideraient: 'aider', affaibli: 'affaiblir', est: 'être', a: 'avoir', suis: 'être', été: 'être', fait: 'faire', prendraient: 'prendre',
   appelle: 'appeler', rejette: 'rejeter', achètent: 'acheter', mènera: 'mener', espère: 'espérer', protègent: 'protéger', célébrée: 'célébrer',
   menaçait: 'menacer', annonça: 'annoncer', engageons: 'engager', envoie: 'envoyer', enverra: 'envoyer', paie: 'payer', reçu: 'recevoir',
-  craignent: 'craindre', rejoint: 'rejoindre', construite: 'construire', détruits: 'détruire', découverte: 'découvrir', offert: 'offrir',
+  craignent: 'craindre', rejoint: 'rejoindre', construite: 'construire', détruits: 'détruire', découvertes: 'découverte', matériaux: 'matériau', couverte: 'couvrir', offert: 'offrir',
   reconnaissons: 'reconnaître', apparu: 'apparaître', maintient: 'maintenir', intervenu: 'intervenir', soumise: 'soumettre', permettra: 'permettre',
   défendu: 'défendre', élu: 'élire', écrit: 'écrire', interdit: 'interdire', convaincu: 'convaincre', poursuivi: 'poursuivre', survécu: 'survivre',
   puisse: 'pouvoir', veuille: 'vouloir', sache: 'savoir', faudrait: 'falloir', fut: 'être', ayant: 'avoir', soient: 'être', prévoit: 'prévoir', accru: 'accroître',
   yeux: 'œil', travaux: 'travail', journaux: 'journal', nationales: 'national', nouvelles: 'nouveau', belles: 'beau', actrices: 'acteur',
   premières: 'premier', européenne: 'européen', religieuses: 'religieux', 'États-Unis': 'États-Unis', Paris: 'Paris', Conseil: 'conseil', "l'": 'le', 'D’': 'de', dues: 'devoir',
+  conclu: 'conclure', incluse: 'inclure', résolvent: 'résoudre', extraite: 'extraire', cuits: 'cuire', suggèrent: 'suggérer', conçue: 'concevoir', oiseaux: 'oiseau', œufs: 'œuf', douces: 'doux', consommatrices: 'consommateur',
 };
 let bad = 0;
 for (const [w, l] of Object.entries(cases)) if (first(w) !== l) { bad++; console.log('NG', w, '→', first(w), '期待', l); }

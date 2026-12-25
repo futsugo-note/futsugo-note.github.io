@@ -1119,6 +1119,848 @@ grâce;f;grace, pardon (grâce à = thanks to);恩恵、恩赦（grâce à = 〜
 cycliste;M;cyclist;自転車に乗る人
 marche;f;walk, march, step;歩くこと、行進、階段の段
 rentrée;f;start of the school year;新学期、秋の再開
+parce;c;(parce que) because;（parce que）〜だから
+tandis;c;(tandis que) while, whereas;（tandis que）〜する一方で
+est-à-dire;c;(c’est-à-dire) that is to say;（c’est-à-dire）すなわち
+voire;b;or even;さらには〜さえ
+etc;b;etc.;など
+sauf;p;except;〜を除いて
+au-delà;b;beyond;〜を越えて（au-delà de）
+auprès;b;(auprès de) with, among;（auprès de）〜のもとで、〜に対して
+travers;m;(à travers) through;（à travers）〜を通して、〜を横切って
+abord;m;(d’abord) first of all;（d’abord）まず
+sein;m;breast (au sein de = within);胸（au sein de = 〜の内部で）
+plupart;f;most (la plupart de);大部分（la plupart de = 大半の）
+lui-même;r;himself, itself;彼自身、それ自体
+elle-même;r;herself, itself;彼女自身、それ自体
+eux-mêmes;r;themselves;彼ら自身、それら自体
+soi-même;r;oneself;自分自身
+autrement;b;otherwise, differently;別のやり方で、さもなければ
+autrefois;b;formerly, in the past;昔、かつて
+simplement;b;simply;単に、簡単に
+généralement;b;generally;一般に
+principalement;b;mainly;主に
+largement;b;widely, largely;広く、大いに
+directement;b;directly;直接に
+fortement;b;strongly;強く
+nettement;b;clearly, markedly;はっきりと、かなり
+progressivement;b;gradually;徐々に
+précisément;b;precisely;正確に、まさに
+uniquement;b;only, solely;ただ〜だけ
+nécessairement;b;necessarily;必ず
+suffisamment;b;sufficiently;十分に
+légèrement;b;slightly;わずかに
+facilement;b;easily;簡単に
+extrêmement;b;extremely;極めて
+totalement;b;totally;完全に
+entièrement;b;entirely;すっかり
+profondément;b;deeply;深く
+rarement;b;rarely;めったに〜ない
+relativement;b;relatively;比較的
+réellement;b;really, actually;実際に
+effectivement;b;indeed, actually;確かに、実際に
+contrairement;b;(contrairement à) unlike;（contrairement à）〜とは反対に
+forcément;b;inevitably, necessarily;必然的に、当然
+régulièrement;b;regularly;定期的に
+exactement;b;exactly;正確に、ちょうど
+couramment;b;commonly, fluently;普通に、流暢に
+tellement;b;so, so much;とても、それほど
+durablement;b;lastingly;長続きする形で
+cerveau;m;brain;脳
+ligne;f;line (en ligne = online);線、路線（en ligne = オンラインで）
+trou;m;hole;穴（trou noir = ブラックホール）
+alimentaire;a;food, dietary;食べ物の、食品の
+alimentation;f;diet, food, supply;食生活、食べ物、供給
+aliment;m;food, foodstuff;食べ物、食品
+nourriture;f;food;食べ物
+nourrir;v;feed;養う、食べ物を与える
+organisme;m;organism, organisation;生物、体、機関
+organe;m;organ;器官、臓器
+organique;a;organic;有機の、器官の
+capitalisme;m;capitalism;資本主義
+libéralisme;m;liberalism;自由主義
+libéral;a;liberal;自由主義の
+fonds;m;fund, funds;基金、資金
+fond;m;bottom, background, substance;底、奥、内容
+financer;v;finance, fund;資金を出す
+financement;m;funding;資金調達
+finance;f;finance;金融、財政
+chat;m;cat;猫;chatte
+chien;m;dog;犬;chienne
+abeille;f;bee;ミツバチ
+insecte;m;insect;昆虫
+oiseau;m;bird;鳥
+poisson;m;fish;魚
+souris;f;mouse;ネズミ、マウス
+larve;f;larva;幼虫
+patte;f;paw, leg;(動物の)足
+ruche;f;beehive;ミツバチの巣箱
+hérisson;m;hedgehog;ハリネズミ
+femelle;f;female (animal);(動物の)雌
+mâle;m;male (animal);(動物の)雄
+faune;f;fauna, wildlife;動物相、野生動物
+sauvage;a;wild;野生の
+domestique;a;domestic;家庭の、飼いならされた
+profit;m;profit, benefit;利益
+bénéfice;m;profit, benefit;利益、恩恵
+bénéficier;v;benefit;恩恵を受ける
+bénéfique;a;beneficial;有益な
+consommation;f;consumption;消費
+consommateur;m;consumer;消費者;consommatrice
+consommer;v;consume;消費する、食べる、飲む
+chocolat;m;chocolate;チョコレート
+sucre;m;sugar;砂糖
+sucré;a;sweet, sugary;甘い
+sel;m;salt;塩
+lait;m;milk;牛乳、乳
+fromage;m;cheese;チーズ
+beurre;m;butter;バター
+café;m;coffee, café;コーヒー、カフェ
+thé;m;tea;お茶、紅茶
+miel;m;honey;はちみつ
+œuf;m;egg;卵
+viande;f;meat;肉
+fruit;m;fruit;果物
+légume;m;vegetable;野菜
+raisin;m;grapes;ぶどう
+ail;m;garlic;にんにく
+orange;f;orange;オレンジ
+crêpe;f;crêpe, pancake;クレープ
+pâte;f;dough, batter (pâtes = pasta);生地（複数で パスタ）
+farine;f;flour;小麦粉
+épice;f;spice;香辛料
+ingrédient;m;ingredient;材料
+recette;f;recipe, revenue;作り方、レシピ、収入
+plat;m;dish;料理、皿
+plat;a;flat;平らな
+dessert;m;dessert;デザート
+goût;m;taste;味、趣味
+goûter;v;taste;味わう
+boisson;f;drink;飲み物
+restaurant;m;restaurant;レストラン
+magasin;m;shop, store;店
+boulanger;M;baker;パン職人、パン屋
+boulangerie;f;bakery;パン屋
+cuisiner;v;cook;料理する
+cuisinier;M;cook;料理人
+cuire;v;cook, bake;煮る、焼く
+four;m;oven;オーブン
+bouche;f;mouth;口
+peau;f;skin;皮膚
+pied;m;foot;足（à pied = 歩いて）
+bras;m;arm;腕
+doigt;m;finger;指
+dos;m;back;背中
+oreille;f;ear;耳
+nez;m;nose;鼻
+muscle;m;muscle;筋肉
+cellule;f;cell;細胞、独房
+sommeil;m;sleep;眠り
+rêve;m;dream;夢
+objet;m;object, purpose;物、目的
+monnaie;f;currency, change;通貨、小銭
+pièce;f;room, coin, play, piece;部屋、硬貨、戯曲、部品
+billet;m;ticket, banknote;切符、紙幣
+achat;m;purchase;買い物、購入
+vente;f;sale;販売
+valeur;f;value;価値
+comportement;m;behaviour;行動、ふるまい
+pollution;f;pollution;汚染
+publicité;f;advertising, advertisement;広告
+publicitaire;a;advertising;広告の
+présence;f;presence;存在、出席
+absence;f;absence;不在、欠如
+surface;f;surface, area;表面、面積
+fonction;f;function, office;機能、職務
+fonctionnement;m;functioning, operation;働き、運営
+particulier;a;particular, private (en particulier = in particular);特別な、個人の（en particulier = 特に）
+masse;f;mass;質量、大量
+poids;m;weight;重さ
+taille;f;size, waist;大きさ、身長
+hauteur;f;height;高さ
+longueur;f;length;長さ
+largeur;f;width;幅
+volume;m;volume;量、体積、巻
+plante;f;plant;植物
+arbre;m;tree;木
+fleur;f;flower;花
+feuille;f;leaf, sheet;葉、紙1枚
+végétal;a;plant;植物の
+graine;f;seed;種
+champ;m;field;畑、分野
+sable;m;sand;砂
+pierre;f;stone;石
+roche;f;rock;岩
+fer;m;iron;鉄
+or;m;gold;金
+bois;m;wood;木材、森
+verre;m;glass;ガラス、コップ
+papier;m;paper;紙
+lac;m;lake;湖
+océan;m;ocean;大洋
+fleuve;m;river;大河
+désert;m;desert;砂漠
+volcan;m;volcano;火山
+sol;m;ground, soil;地面、土壌
+paysage;m;landscape;風景
+jardin;m;garden, park;庭、公園
+titre;m;title, headline;題名、見出し、肩書
+matière;f;matter, subject;物質、教科
+matériau;m;material;材料、素材
+substance;f;substance;物質
+chimique;a;chemical;化学の
+chimie;f;chemistry;化学
+physique;a;physical, (la) physics;身体の、物理的な／物理学
+physicien;M;physicist;物理学者
+mathématicien;M;mathematician;数学者
+mathématique;a;mathematical, (les) maths;数学の／数学
+molécule;f;molecule;分子
+particule;f;particle;粒子
+atmosphère;f;atmosphere;大気、雰囲気
+carbone;m;carbon;炭素
+oxygène;m;oxygen;酸素
+acide;a;acid, sour;酸の、すっぱい
+étoile;f;star;星
+satellite;m;satellite;衛星
+lune;f;moon;月
+univers;m;universe;宇宙、世界
+galaxie;f;galaxy;銀河
+gravité;f;gravity, seriousness;重力、深刻さ
+vitesse;f;speed;速さ
+rayon;m;ray, radius, shelf;光線、半径、売り場
+signal;m;signal;信号、合図
+ordinateur;m;computer;コンピューター
+appareil;m;device;機器、器具
+machine;f;machine;機械
+outil;m;tool;道具
+instrument;m;instrument;器具、楽器
+robot;m;robot;ロボット
+laboratoire;m;laboratory;研究所、実験室
+ingénieur;M;engineer;技術者
+parfum;m;perfume, flavour;香水、香り
+odeur;f;smell;におい
+chaleur;f;heat, warmth;暑さ、熱
+chauffage;m;heating;暖房
+glace;f;ice, ice cream;氷、アイスクリーム
+humide;a;damp, humid;湿った
+sec;a;dry;乾いた;sèche sèches
+château;m;castle;城
+cathédrale;f;cathedral;大聖堂
+temple;m;temple;寺院、神殿
+prêtre;m;priest;司祭;prêtresse
+catholique;a;Catholic;カトリックの
+christianisme;m;Christianity;キリスト教
+clergé;m;clergy;聖職者
+foi;f;faith;信仰
+croyance;f;belief;信じること、信仰
+saint;a;holy, saint;聖なる、聖人;sainte saintes
+sacré;a;sacred;神聖な
+pratique;a;practical, (une) practice;便利な、実用的な／(女性名詞で)実践、習慣
+pratiquer;v;practise;行う、実践する
+usage;m;use, custom;使用、慣習
+usager;m;user;利用者;usagère
+utilisation;f;use;利用
+utile;a;useful;役に立つ
+qualité;f;quality;質、長所
+quantité;f;quantity;量
+date;f;date;日付
+dater;v;date (from);日付をつける、（dater de）〜にさかのぼる
+mouvement;m;movement;動き、運動
+tiers;m;third, third party;3分の1、第三者
+processus;m;process;過程
+formation;f;training, formation;研修、形成
+compétence;f;skill, competence;能力、権限
+enseignement;m;teaching, education;教育
+enseigner;v;teach;教える
+apprentissage;m;learning, apprenticeship;学習、見習い
+scolaire;a;school;学校の
+lycée;m;high school;高校
+collège;m;middle school;中学校
+universitaire;a;university, academic;大学の
+classe;f;class, classroom;クラス、階級、教室
+leçon;f;lesson;授業、教訓
+lecture;f;reading;読書
+lecteur;m;reader;読者;lectrice
+ouvrage;m;book, work;著作、工事
+littérature;f;literature;文学
+poème;m;poem;詩
+poète;M;poet;詩人
+page;f;page;ページ
+version;f;version;版、バージョン
+publication;f;publication;出版、公表
+édition;f;edition, publishing;版、出版
+traduire;v;translate;翻訳する
+scène;f;scene, stage;場面、舞台
+spectacle;m;show;公演、見せ物
+spectateur;m;spectator;観客;spectatrice
+vidéo;f;video;動画
+peintre;M;painter;画家
+peinture;f;painting, paint;絵画、ペンキ
+peindre;v;paint;描く、塗る
+tableau;m;painting, board, table;絵、黒板、表
+dessin;m;drawing;絵、デッサン（dessin animé = アニメ）
+dessiner;v;draw;描く
+statue;f;statue;像
+sculpture;f;sculpture;彫刻
+galerie;f;gallery;画廊、回廊
+exposition;f;exhibition, exposure;展覧会、さらされること
+visiteur;m;visitor;訪問者、来館者;visiteuse
+danse;f;dance;踊り、ダンス
+danser;v;dance;踊る
+style;m;style;様式、文体
+moderne;a;modern;現代の、近代的な
+contemporain;a;contemporary;現代の、同時代の
+classique;a;classical, classic;古典の、典型的な
+traditionnel;a;traditional;伝統的な
+original;a;original;独創的な、元の
+antique;a;ancient;古代の
+humour;m;humour;ユーモア
+adulte;a;adult;大人の、大人
+adolescent;M;teenager;10代の若者
+enfance;f;childhood;子ども時代
+jeunesse;f;youth;若さ、若者たち
+génération;f;generation;世代
+âgé;a;old, aged;年をとった、〜歳の
+individu;m;individual;個人
+individuel;a;individual;個人の
+personnel;a;personal, (le) staff;個人的な／職員
+personnalité;f;personality, celebrity;性格、著名人
+personnage;m;character;登場人物
+amitié;f;friendship;友情
+amour;m;love;愛
+sentiment;m;feeling;感情
+émotion;f;emotion;感情、感動
+désir;m;desire;欲求
+plaisir;m;pleasure;喜び、楽しみ
+joie;f;joy;喜び
+bonheur;m;happiness;幸福
+tristesse;f;sadness;悲しみ
+stress;m;stress;ストレス
+bien-être;m;well-being;心身の健やかさ
+conscience;f;consciousness, conscience;意識、良心
+mental;a;mental;精神の
+humeur;f;mood;機嫌
+couple;m;couple;夫婦、カップル
+époux;m;husband, spouse;夫、配偶者;épouse
+marié;a;married;結婚した
+ménage;m;household, housework;世帯、家事
+foyer;m;home, household;家庭、世帯
+cadeau;m;present, gift;贈り物
+jouet;m;toy;おもちゃ
+robe;f;dress;ワンピース、ドレス
+vêtement;m;garment, (pl.) clothes;服
+costume;m;suit, costume;スーツ、衣装
+chaussure;f;shoe;靴
+mode;f;fashion;流行、ファッション
+mode;m;mode, way;方法、様式
+terrain;m;ground, field, land;土地、現場、競技場
+progrès;m;progress;進歩
+unique;a;only, unique;唯一の、独特の
+gestion;f;management;管理
+influence;f;influence;影響
+influencer;v;influence;影響を与える
+impact;m;impact;影響、衝撃
+représentation;f;representation, performance;表現、上演
+représentant;M;representative;代表者
+expression;f;expression;表現、表情
+institution;f;institution;制度、機関
+déchet;m;waste;廃棄物、ごみ
+recycler;v;recycle;再利用する
+écologie;f;ecology;環境保護、生態学
+écologique;a;ecological;環境の、環境に優しい
+environnemental;a;environmental;環境の
+biodiversité;f;biodiversity;生物多様性
+écosystème;m;ecosystem;生態系
+durable;a;sustainable, lasting;持続可能な、長続きする
+véritable;a;real, genuine;本当の
+étape;f;stage, step;段階、行程
+revanche;f;revenge (en revanche = on the other hand);仕返し（en revanche = それに対して）
+agriculture;f;agriculture;農業
+agricole;a;agricultural;農業の
+agriculteur;m;farmer;農業従事者;agricultrice
+ferme;f;farm;農場
+élevage;m;livestock farming;畜産、飼育
+élever;v;raise (s’élever à = amount to);育てる、上げる（s’élever à = 〜に達する）
+élevé;a;high;高い
+engrais;m;fertiliser;肥料
+pesticide;m;pesticide;農薬
+principe;m;principle;原則（en principe = 原則として）
+caractère;m;character, nature;性格、性質、文字
+caractéristique;f;characteristic, feature;特徴
+recommandation;f;recommendation;勧め、推薦
+recommander;v;recommend;勧める
+conseiller;v;advise;助言する、勧める
+conseiller;M;adviser, councillor;顧問、議員
+régime;m;regime, diet;体制、食事制限
+passage;m;passage;通過、一節
+tendance;f;trend, tendency;傾向
+attention;f;attention, care;注意
+tonne;f;tonne;トン
+gramme;m;gram;グラム
+kilo;m;kilo;キログラム
+litre;m;litre;リットル
+événement;m;event;出来事、行事
+référence;f;reference;参照、基準
+professionnel;a;professional, vocational;職業の、プロの
+profession;f;profession;職業
+métier;m;trade, occupation;職業、仕事
+carrière;f;career;経歴、職歴
+employeur;m;employer;雇用主;employeuse
+recrutement;m;recruitment;採用
+collègue;M;colleague;同僚
+compétition;f;competition;競争、競技会
+concurrence;f;competition;競争
+concours;m;competition, exam;コンクール、選抜試験
+élément;m;element;要素
+composant;m;component;構成要素
+composer;v;compose, make up;構成する、作曲する
+composition;f;composition;構成、作曲
+structure;f;structure;構造
+mécanisme;m;mechanism;仕組み
+régulation;f;regulation;規制、調節
+réglementation;f;regulations;規則、規制
+norme;f;standard, norm;規範、基準
+obligation;f;obligation;義務
+obligatoire;a;compulsory;義務的な
+restriction;f;restriction;制限
+exigence;f;requirement, demand;要求
+contrat;m;contract;契約
+constitution;f;constitution;憲法、構成
+constitutionnel;a;constitutional;憲法の
+jurisprudence;f;case law;判例
+cassation;f;cassation (Cour de cassation = supreme court);破棄（Cour de cassation = 破毀院、最高裁判所）
+doctrine;f;doctrine, legal scholarship;学説、教義
+condamnation;f;conviction, condemnation;有罪判決、非難
+recours;m;recourse, appeal;手段、不服申立て
+juriste;M;lawyer, legal scholar;法律家
+légitime;a;legitimate;正当な
+légitimité;f;legitimacy;正統性
+discrimination;f;discrimination;差別
+racisme;m;racism;人種差別
+esclavage;m;slavery;奴隷制
+privilège;m;privilege;特権
+noblesse;f;nobility;貴族
+noble;a;noble;貴族の、気高い
+monarchie;f;monarchy;君主制
+royal;a;royal;王の
+empereur;m;emperor;皇帝;impératrice
+empire;m;empire;帝国
+règne;m;reign;治世、支配
+révolte;f;revolt;反乱
+bataille;f;battle;戦闘
+citoyenneté;f;citizenship;市民権
+constat;m;observation, report;確認、事実認定
+constater;v;note, observe;気づく、確認する
+observer;v;observe;観察する、守る
+observation;f;observation;観察、意見
+remarquer;v;notice;気づく
+hypothèse;f;hypothesis;仮説
+théorie;f;theory;理論
+concept;m;concept;概念
+notion;f;notion;概念、観念
+philosophe;M;philosopher;哲学者
+philosophie;f;philosophy;哲学
+sociologue;M;sociologist;社会学者
+économiste;M;economist;経済学者
+argument;m;argument;論拠
+méthode;f;method;方法
+démarche;f;approach, step;取り組み方、手続き
+évaluation;f;assessment;評価
+évaluer;v;assess, evaluate;評価する
+mesurer;v;measure;測る
+calculer;v;calculate;計算する
+calcul;m;calculation;計算
+statistique;f;statistic;統計
+proportion;f;proportion;割合
+centaine;f;about a hundred;約100
+dizaine;f;about ten;約10
+douzaine;f;dozen;12個、約12
+décennie;f;decade;10年間
+ère;f;era;時代、紀元
+instant;m;moment;瞬間
+phase;f;phase;段階
+échelle;f;scale, ladder;規模、はしご
+chambre;f;bedroom, chamber;寝室、議院
+salle;f;room, hall;部屋、ホール
+fenêtre;f;window;窓
+mur;m;wall;壁
+toit;m;roof;屋根
+étage;m;floor, storey;階
+escalier;m;staircase;階段
+lit;m;bed;ベッド
+bâtir;v;build;建てる
+architecture;f;architecture;建築
+architecte;M;architect;建築家
+façade;f;façade, front;正面、外観
+monument;m;monument;記念建造物
+édifice;m;building;建造物
+restauration;f;restoration, catering;修復、飲食業
+domicile;m;home, residence;自宅、住所
+propriétaire;M;owner;所有者、大家
+propriété;f;property, ownership;所有権、性質
+locataire;M;tenant;借り手
+urbain;a;urban;都市の
+banlieue;f;suburbs;郊外
+gare;f;station;駅
+métro;m;underground, metro;地下鉄
+station;f;station, resort;駅、観測所、保養地
+bus;m;bus;バス
+déplacement;m;movement, trip;移動、出張
+déplacer;v;move;移動させる
+circulation;f;traffic, circulation;交通、流通
+accessible;a;accessible;行きやすい、利用しやすい
+distance;f;distance;距離
+bout;m;end, bit;端、少し（au bout de = 〜の後に）
+bord;m;edge, side;縁、岸
+fil;m;thread, wire;糸、電線
+échange;m;exchange;交換、やりとり
+échanger;v;exchange;交換する
+partager;v;share;分け合う、共有する
+partage;m;sharing;共有、分配
+commun;a;common, shared;共通の
+communauté;f;community;共同体
+collectif;a;collective;集団の
+club;m;club;クラブ
+football;m;football, soccer;サッカー
+tennis;m;tennis;テニス
+olympique;a;Olympic;オリンピックの
+tournoi;m;tournament;大会、トーナメント
+épreuve;f;event, test, ordeal;種目、試験、試練
+arbitre;M;referee;審判
+adversaire;M;opponent;対戦相手、敵
+vainqueur;m;winner;勝者
+coureur;m;runner, racer;走者、レーサー;coureuse
+champion;M;champion;チャンピオン
+championnat;m;championship;選手権
+médaille;f;medal;メダル
+ballon;m;ball, balloon;ボール、気球
+balle;f;ball, bullet;(小さい)ボール、弾丸
+maillot;m;jersey, swimsuit;ユニフォーム、水着
+stade;m;stadium, stage;競技場、段階
+entraîneur;m;coach;監督、コーチ;entraîneuse
+score;m;score;得点
+saison;f;season;季節、シーズン
+nager;v;swim;泳ぐ
+sauter;v;jump, skip;跳ぶ、飛ばす
+sportif;a;sports, athletic, (un) athlete;スポーツの／スポーツ選手
+traitement;m;treatment, processing;治療、処理
+symptôme;m;symptom;症状
+trouble;m;disorder, trouble;障害、混乱
+infection;f;infection;感染
+bactérie;f;bacterium;細菌
+paludisme;m;malaria;マラリア
+allergie;f;allergy;アレルギー
+douleur;f;pain;痛み
+malade;a;ill, (un) patient;病気の／病人
+sain;a;healthy;健康な、健全な
+sanitaire;a;health, sanitary;衛生の、保健の
+médical;a;medical;医療の
+prévention;f;prevention;予防
+guérir;v;cure, recover;治す、治る
+dose;f;dose;量、服用量
+rein;m;kidney;腎臓
+cardiaque;a;cardiac, heart;心臓の
+sexuel;a;sexual;性の
+sexe;m;sex;性、性別
+décès;m;death;死亡
+déclin;m;decline;衰退
+contaminer;v;contaminate, infect;汚染する、感染させる
+toxique;a;toxic;有毒な
+protéine;f;protein;たんぱく質
+vitamine;f;vitamin;ビタミン
+potentiel;a;potential;潜在的な、可能性
+capacité;f;ability, capacity;能力、容量
+rare;a;rare;珍しい、まれな
+courant;a;common, current;普通の、現在の
+fréquent;a;frequent;頻繁な
+précédent;a;previous;前の
+suivant;a;next, following;次の
+essentiel;a;essential;本質的な、不可欠な
+indispensable;a;indispensable;欠かせない
+fondamental;a;fundamental;基本的な
+primaire;a;primary;初等の、第一の
+secondaire;a;secondary;中等の、二次的な
+supplémentaire;a;additional;追加の
+complémentaire;a;complementary;補足の
+complexe;a;complex;複雑な
+favorable;a;favourable;好意的な、有利な
+efficace;a;effective;効果的な
+efficacité;f;effectiveness;効率、有効性
+visible;a;visible;目に見える
+invisible;a;invisible;目に見えない
+réel;a;real;現実の
+imaginaire;a;imaginary;想像上の
+géant;a;giant;巨大な、巨人
+immense;a;huge;広大な、非常に大きい
+vaste;a;vast;広い
+massif;a;massive;大規模な、どっしりした
+énorme;a;enormous;巨大な
+lourd;a;heavy;重い
+léger;a;light, slight;軽い、わずかな;légère légères légers
+doux;a;soft, sweet, gentle, mild;やわらかい、甘い、おだやかな;douce douces
+dur;a;hard;かたい、厳しい
+puissant;a;powerful;強力な
+brillant;a;brilliant, shiny;輝く、優れた
+lumineux;a;luminous, bright;光る、明るい
+jaune;a;yellow;黄色い
+rose;a;pink;ピンクの
+gris;a;grey;灰色の
+brun;a;brown;茶色の
+frais;a;fresh, cool, (les) costs;新鮮な、涼しい／費用;fraîche fraîches
+vide;a;empty;空の
+divers;a;various;さまざまな;diverse diverses
+diversité;f;diversity;多様性
+varier;v;vary;変わる、変化をつける
+variété;f;variety;多様さ、品種
+féminin;a;female, feminine;女性の
+masculin;a;male, masculine;男性の
+familial;a;family;家族の
+parental;a;parental;親の
+sérieux;a;serious;まじめな、深刻な
+curieux;a;curious, strange;好奇心の強い、奇妙な
+ordinaire;a;ordinary;普通の
+inconnu;a;unknown;未知の、知られていない
+fidèle;a;faithful;忠実な
+gratuit;a;free (of charge);無料の
+cher;a;expensive, dear;高い、親愛なる
+disponible;a;available;利用できる、手が空いた
+supérieur;a;higher, superior;上の、より優れた
+inférieur;a;lower, inferior;下の、より劣った
+occidental;a;Western;西洋の
+oriental;a;Eastern;東洋の
+anglais;a;English;イギリスの、英語
+parisien;a;Parisian;パリの
+australien;a;Australian;オーストラリアの
+latin;a;Latin;ラテンの
+grec;a;Greek;ギリシャの;grecque grecques
+romain;a;Roman;ローマの
+terrestre;a;terrestrial, land;地球の、陸上の
+marin;a;marine, sea;海の
+solaire;a;solar;太陽の
+nocturne;a;nocturnal, night;夜の、夜行性の
+rural;a;rural;農村の
+technologique;a;technological;技術の
+idéologique;a;ideological;思想的な
+symbole;m;symbol;象徴、記号
+symbolique;a;symbolic;象徴的な
+signe;m;sign;しるし、合図
+mythe;m;myth;神話
+légende;f;legend, caption;伝説、説明文
+conte;m;tale;おとぎ話
+récit;m;story, account;物語、話
+chronique;f;column, chronicle;コラム、年代記
+titrer;v;run a headline;見出しにする
+figure;f;figure, face;図、顔、人物
+trait;m;line, feature;線、特徴
+trace;f;trace, track;跡
+détail;m;detail;細部
+dimension;f;dimension;大きさ、側面
+domaine;m;field, domain, estate;分野、領地
+catégorie;f;category;種類、区分
+discipline;f;discipline, subject;規律、学科
+affaire;f;matter, case, (pl.) business;事件、事柄、（複数で）商売
+logique;a;logical, (la) logic;論理的な／論理
+limite;f;limit;限界
+limiter;v;limit;制限する
+frein;m;brake;ブレーキ、歯止め
+seuil;m;threshold;敷居、基準値
+écart;m;gap, difference;差、隔たり
+différence;f;difference;違い
+différer;v;differ, postpone;異なる、延期する
+comparaison;f;comparison;比較
+distinguer;v;distinguish;区別する
+distinction;f;distinction;区別
+contraire;a;opposite, contrary (au contraire = on the contrary);反対の（au contraire = 反対に）
+inverse;a;opposite, reverse;逆の
+équilibre;m;balance;均衡
+mélange;m;mixture;混合
+mélanger;v;mix;混ぜる
+combiner;v;combine;組み合わせる
+transformation;f;transformation;変化、加工
+adaptation;f;adaptation;適応、脚色
+adapter;v;adapt;適応させる、合わせる
+innovation;f;innovation;革新
+invention;f;invention;発明
+inventer;v;invent;発明する、作り出す
+découverte;f;discovery;発見
+exploration;f;exploration;探検、探査
+apparition;f;appearance;出現
+disparition;f;disappearance, death;消滅、行方不明、死去
+fermeture;f;closure;閉鎖、閉店
+installation;f;installation, facility;設置、設備
+conception;f;design, conception;設計、考え方
+fabrication;f;manufacture;製造
+utilisateur;m;user;利用者;utilisatrice
+producteur;m;producer;生産者、プロデューサー;productrice
+créateur;m;creator;作り手、創設者;créatrice
+fondateur;m;founder;創設者;fondatrice
+fonder;v;found, base;設立する、基づかせる
+gardien;M;guard, keeper;番人、管理人、ゴールキーパー
+agent;m;agent, officer;職員、代理人
+héros;m;hero;英雄、主人公;héroïne
+geste;m;gesture;身ぶり、行い
+parole;f;word, speech;言葉、発言
+langage;m;language;言葉づかい、言語
+silence;m;silence;沈黙
+conversation;f;conversation;会話
+contact;m;contact;接触、連絡
+interaction;f;interaction;相互作用
+réaction;f;reaction;反応
+réflexion;f;reflection, thought;熟考、考察
+réfléchir;v;think, reflect;よく考える
+explication;f;explanation;説明
+évidence;f;obviousness;明白なこと（en évidence = 目立つように）
+évident;a;obvious;明らかな
+importance;f;importance;重要性
+nécessité;f;necessity;必要性
+avantage;m;advantage;利点
+atout;m;asset, strength;強み
+inconvénient;m;drawback;欠点
+défaut;m;fault, flaw;欠点（à défaut de = 〜がなければ）
+orientation;f;direction, orientation;方向、進路指導
+proposition;f;proposal;提案
+promesse;f;promise;約束
+récompense;f;reward;ほうび、賞
+investissement;m;investment;投資
+marge;f;margin;余白、利ざや
+rémunération;f;pay;報酬
+dollar;m;dollar;ドル
+somme;f;sum;合計、金額
+montant;m;amount;金額
+facture;f;bill, invoice;請求書
+stock;m;stock;在庫、蓄え
+stockage;m;storage;保管、貯蔵
+réserve;f;reserve;蓄え、保留
+réserver;v;book, reserve;予約する、取っておく
+dépôt;m;deposit, depot;預け入れ、置き場
+transmission;f;transmission;伝達、感染
+transmettre;v;pass on, transmit;伝える、うつす
+diffusion;f;broadcast, spread;放送、普及
+télévision;f;television;テレビ
+radio;f;radio;ラジオ
+enregistrer;v;record, register;録音する、登録する
+détecter;v;detect;検出する、見つける
+repérer;v;spot, locate;見つける、場所を突き止める
+examiner;v;examine;調べる
+analyser;v;analyse;分析する
+résoudre;v;solve;解決する
+contribuer;v;contribute;貢献する
+favoriser;v;favour, promote;促す、優遇する
+encourager;v;encourage;励ます、促す
+inciter;v;encourage, incite;促す、そそのかす
+suggérer;v;suggest;示唆する、提案する
+supposer;v;suppose, assume;推測する、前提とする
+désigner;v;designate, refer to;指す、指名する
+décrire;v;describe;描写する、述べる
+définir;v;define;定義する
+consister;v;consist;（〜から）成る
+comporter;v;include (se comporter = behave);含む（se comporter = ふるまう）
+inclure;v;include;含める
+exclure;v;exclude;除外する
+reposer;v;rest, be based;休ませる、（reposer sur）〜に基づく
+appliquer;v;apply;適用する、塗る
+application;f;application, app;適用、アプリ
+interpréter;v;interpret, perform;解釈する、演じる
+inspirer;v;inspire;着想を与える、息を吸う
+susciter;v;arouse, give rise to;引き起こす、かき立てる
+générer;v;generate;生み出す
+conserver;v;keep, preserve;保存する、保つ
+préserver;v;preserve, protect;守る、保護する
+retenir;v;hold back, remember, select;引き止める、覚える、選ぶ
+renoncer;v;give up;あきらめる
+apprécier;v;appreciate, enjoy;高く評価する、好む
+adorer;v;love, adore;大好きである
+détester;v;hate;ひどく嫌う
+réunir;v;bring together;集める
+associer;v;associate, combine;結びつける
+consacrer;v;devote, establish;充てる、確立する
+compléter;v;complete;補う、完成させる
+remplir;v;fill, fulfil;満たす、記入する
+couvrir;v;cover;覆う
+introduire;v;introduce, insert;導入する、入れる
+extraire;v;extract;取り出す
+importer;v;matter, import;重要である、輸入する
+exporter;v;export;輸出する
+circuler;v;circulate, move about;通行する、流れる
+voyager;v;travel;旅行する
+reculer;v;move back, decline;後退する
+chuter;v;fall, drop;落ちる
+chute;f;fall;落下、下落
+progresser;v;progress;進歩する、増える
+dérouler;v;unroll (se dérouler = take place);広げる（se dérouler = 行われる）
+résider;v;reside, lie;居住する、（résider dans）〜にある
+parvenir;v;reach, manage;達する、（parvenir à）〜するに至る
+concevoir;v;design, conceive;設計する、考え出す
+percevoir;v;perceive, collect;知覚する、受け取る
+perception;f;perception;知覚、とらえ方
+sensation;f;sensation;感覚
+impression;f;impression, printing;印象、印刷
+apparence;f;appearance;外見
+aspect;m;aspect, appearance;側面、外観
+facteur;m;factor, postman;要因、郵便配達員
+contrainte;f;constraint;制約
+excuse;f;excuse, apology;言い訳、謝罪
+habitation;f;dwelling;住居
+habitat;m;habitat, housing;生息地、住環境
+colonie;f;colony;植民地、（動物の）群れ
+colonisation;f;colonisation;植民地化
+extrait;m;extract;抜粋、エキス
+équivalent;a;equivalent;同等の
+double;a;double;二重の、2倍の
+carré;a;square;正方形の、平方
+rond;a;round;丸い
+cercle;m;circle;円、集まり
+couche;f;layer, nappy;層、おむつ
+rythme;m;rhythm, pace;リズム、速さ
+horizon;m;horizon;地平線、展望
+unité;f;unit, unity;単位、統一
+ampleur;f;extent, scale;規模
+pandémie;f;pandemic;世界的大流行
+pénurie;f;shortage;不足
+statut;m;status;地位、身分
+rang;m;rank, row;順位、列
+classement;m;ranking;順位、分類
+sélection;f;selection;選抜、選択
+candidature;f;application, candidacy;応募、立候補
+participant;M;participant;参加者
+organisateur;m;organiser;主催者;organisatrice
+partisan;M;supporter;支持者
+visuel;a;visual;視覚の
+moral;a;moral;道徳の、精神的な
+éthique;a;ethical, (l’) ethics;倫理的な／倫理
+bien;m;good, property;善、財産、（複数で）商品
+présent;a;present;現在の、出席している
+fin;a;fine, thin;細かい、薄い、繊細な
+note;f;note, mark, bill;メモ、点数、音符、勘定書
+attente;f;wait, expectation;待つこと、期待
+vision;f;vision, view;見方、視力
+concentration;f;concentration;集中、濃度
+établissement;m;establishment, institution;施設、設立
+chasse;f;hunting;狩り
+charge;f;load, responsibility, (pl.) expenses;負担、責任、（複数で）諸経費
+collection;f;collection;収集品、コレクション
+parc;m;park;公園
+lunette;f;(lunettes) glasses;（複数で）めがね
+proximité;f;proximity;近さ
+externe;a;external;外部の
+interne;a;internal;内部の
+préfet;m;prefect;知事（国の任命）;préfète
+gouvernance;f;governance;統治、運営
+marketing;m;marketing;販売戦略
+mobilité;f;mobility;移動のしやすさ
+télétravail;m;remote work;在宅勤務
+kilomètre-heure;m;km/h;時速
+km;m;km;キロメートル
+manga;m;manga;漫画
+panda;m;panda;パンダ
+cacao;m;cocoa;カカオ
+détroit;m;strait;海峡
+affiliation;f;affiliation;所属
+contaminant;m;contaminant;汚染物質
+cryptomonnaie;f;cryptocurrency;暗号資産
+soeur;f;sister;姉妹（sœur の別表記）
+oeuvre;f;work (of art);作品（œuvre の別表記）
+coeur;m;heart;心、心臓（cœur の別表記）
 abandonner;v;abandon, give up;捨てる、あきらめる
 accélérer;v;accelerate, speed up;加速する
 accentuer;v;accentuate, intensify;強める、際立たせる

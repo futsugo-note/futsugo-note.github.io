@@ -54,7 +54,10 @@ const Lang = (() => {
     'suivre': 'suis suis suit suivons suivez suivent|suivr|suivi|suiv|suivit,suivirent',
     'indre': 'ins ins int ignons ignez ignent|indr|int|ign|ignit,ignirent',
     'vaincre': 'vaincs vaincs vainc vainquons vainquez vainquent|vaincr|vaincu|vainqu|vainquit,vainquirent',
-    'conclure': 'conclus conclus conclut concluons concluez concluent|conclur|conclu|conclu|conclut,conclurent',
+    'clure': 'clus clus clut cluons cluez cluent|clur|clu|clu|clut,clurent',
+    'inclure': 'inclus inclus inclut incluons incluez incluent|inclur|inclus|inclu|inclut,inclurent',
+    'résoudre': 'résous résous résout résolvons résolvez résolvent|résoudr|résolu|résolv|résolut,résolurent',
+    'traire': 'trais trais trait trayons trayez traient|trair|trait|trai|-,-',
   };
   const DOUBLE = new Set(['appeler', 'rappeler', 'jeter', 'rejeter', 'projeter', 'renouveler']);
   const T = { pr: '直説法現在', im: '半過去', fu: '単純未来', co: '条件法現在', su: '接続法現在', ps: '単純過去', pp: '過去分詞', ap: '現在分詞' };
@@ -138,7 +141,7 @@ const Lang = (() => {
   function plural(w) {
     if (/[sxz]$/.test(w)) return w;
     if (/al$/.test(w)) return w.slice(0, -2) + 'aux';
-    if (/(eau|eu)$/.test(w) && w !== 'bleu') return w + 'x';
+    if (/(au|eu)$/.test(w) && w !== 'bleu') return w + 'x';
     return w + 's';
   }
   function feminine(w) {

@@ -4,7 +4,7 @@
 PORT=8136
 DIR="$(cd "$(dirname "$0")" && pwd)"
 if ! lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
-  nohup python3 -m http.server $PORT --directory "$DIR" >/dev/null 2>&1 &
+  nohup python3 "$DIR/server.py" $PORT >/dev/null 2>&1 &
   sleep 0.5
 fi
 open "http://localhost:$PORT"
