@@ -1,11 +1,11 @@
 // node test/check.js [記事テキスト] — 辞書引き・単語分割・判定の確認。テキストを渡すと網羅率も出す
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const Lang = require('../lang.js'), { DICT_SRC } = require('../dict.js');
-DICT_SRC.trim().split('\n').forEach((l, i) => { const n = l.split(';').length; assert(n === 4 || n === 5, `辞書 ${i + 1} 行目の形式: ${l}`); });
+DICT_SRC.trim().split('\n').forEach((l, i) => { const f = l.split(';'), n = f.length; assert((n === 4 || n === 5) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(f[4] || ''), `辞書 ${i + 1} 行目の形式: ${l}`); });   // 訳の中に ; を書くと欄がずれる
 Lang.build(DICT_SRC);
 const first = w => { const h = Lang.lookup(w)[0]; return h ? h.lemma : null; };
 const cases = {
-  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette', cornées: 'cornée', cornés: 'corné', issus: 'issu', maternels: 'maternel', serrent: 'serrer', pondent: 'pondre', pondu: 'pondre', imposante: 'imposant',
+  pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette', cornées: 'cornée', cornés: 'corné', issus: 'issu', maternels: 'maternel', serrent: 'serrer', pondent: 'pondre', pondu: 'pondre', imposante: 'imposant', Flocons: 'flocon', blanche: 'blanc', rapières: 'rapière', xiphos: 'xiphos', valables: 'valable', coquilles: 'coquille',
   aideraient: 'aider', affaibli: 'affaiblir', est: 'être', a: 'avoir', suis: 'être', été: 'être', fait: 'faire', prendraient: 'prendre',
   appelle: 'appeler', rejette: 'rejeter', achètent: 'acheter', mènera: 'mener', espère: 'espérer', protègent: 'protéger', célébrée: 'célébrer',
   menaçait: 'menacer', annonça: 'annoncer', engageons: 'engager', envoie: 'envoyer', enverra: 'envoyer', paie: 'payer', reçu: 'recevoir',

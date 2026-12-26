@@ -329,6 +329,11 @@ maternel;a;maternal, motherly;母の、母親らしい
 serre;f;greenhouse (plural also: talons);温室（複数形なら猛禽の爪も）
 serrer;v;squeeze, tighten;締める、握りしめる
 pondre;v;lay (eggs);（卵を）産む
+flocon;m;flake (of snow), tuft (of wool);（雪の）ひとひら、（羊毛などの）ふさ
+rapière;f;rapier (long, thin sword);レイピア（細長い剣）
+xiphos;m;xiphos (short sword of ancient Greece);クシポス（古代ギリシャの短い剣）
+valable;a;valid (surface valable = target area in fencing);有効な、（理由などが）正当な（surface valable = フェンシングの有効面）
+coquille;f;shell (of a sword: hand guard, in print: typo);殻、貝殻（剣ならつば、印刷物なら誤植）
 imposant;a;imposing, huge;とても大きく目立つ、威厳のある
 voile;f;sail, sailing;帆、ヨット競技
 voile;m;veil, headscarf;ベール、スカーフ
@@ -944,7 +949,7 @@ pire;a;worse, worst;より悪い、最悪の
 tenter;v;try, attempt, tempt;試みる、誘惑する
 chaud;a;hot;暑い、熱い
 froid;a;cold;寒い、冷たい
-blanc;a;white;白い;blanche blanches
+blanc;a;white (arme blanche = bladed weapon);白い（arme blanche = 刀剣、刃物などの武器）;blanche blanches
 noir;a;black;黒い
 rouge;a;red;赤い
 vert;a;green;緑の
