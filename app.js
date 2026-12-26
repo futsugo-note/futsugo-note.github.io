@@ -738,7 +738,7 @@
     const bar = h('div', { class: 'bulk', hidden: true }, bulk);
     const check = c => h('input', { type: 'checkbox', 'aria-label': T(`${c.fr} はもう覚えた`, `I know ${c.fr}`), onchange: e => {
       if (e.target.checked) known.add(c); else known.delete(c);
-      bar.hidden = !known.size; bulk.textContent = T(`覚えた ${known.size} 語を消す`, `Remove ${pl(known.size, 'word')} I know`);
+      bar.hidden = !known.size; bulk.textContent = T(`${known.size} 語を消す`, `Remove ${pl(known.size, 'word')}`);
     } });
     const undo = removed.length > 0 && h('p', { class: 'undone', role: 'status' }, T(`${removed.length} 語を消しました。`, `Removed ${pl(removed.length, 'word')}.`), h('button', { type: 'button', onclick: () => { cards = [...cards, ...removed]; saveCards(); markSaved(); cardsDialog(); } }, T('元に戻す', 'Undo')));
     dialog(T(`単語帳（${cards.length}語）`, `Your words (${cards.length})`), undo, list.length > 0 && h('p', { class: 'note', style: 'margin:8px 0 0' }, T('チェックを入れると、まとめて消せます。', 'Check words to remove them together.')), ...(list.length ? list.map(c => h('div', { class: 'row' },
