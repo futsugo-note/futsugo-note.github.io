@@ -22,6 +22,17 @@ for (const [w, l] of Object.entries(cases)) if (first(w) !== l) { bad++; console
 const words = s => Lang.tokenize(s).filter(t => t.word).map(t => t.s);
 assert.deepEqual(words('Aujourd’hui, l’homme a-t-il parlé ? Peut-être.'), ['Aujourd’hui', 'l’', 'homme', 'a', 'il', 'parlé', 'Peut-être']);
 assert.deepEqual(words('Quelqu’un dit qu’elle s’est rendue aux États-Unis, celui-ci.'), ['Quelqu’un', 'dit', 'qu’', 'elle', 's’', 'est', 'rendue', 'aux', 'États-Unis', 'celui']);
+// 続いた語: 文の中の形から、辞書の言い回しにたどり着くこと
+const idiom = s => Lang.phrase(words(s)).find(f => Lang.lookup(f).some(e => e.lemma === f)) || '';
+const idioms = {
+  'a eu lieu': 'avoir lieu', 'n’a pas eu lieu': 'avoir lieu', 's’est rendu compte': 'se rendre compte', 'nous nous sommes rendu compte': 'se rendre compte', 'En raison du': 'en raison de', 'grâce aux': 'grâce à',
+  'font également partie des': 'faire partie de', 'a besoin': 'avoir besoin de', 'ont été mis en place': 'mettre en place', 's’en vont': "s'en aller", 'se souvient de': 'se souvenir de', 'il y avait': 'il y a', 'il s’agissait d’': "il s'agit de", 'il a fallu': 'il faut',
+  'armes blanches': 'arme blanche', 'coups d’État': "coup d'État", 'n’importe quelle': "n'importe quel", 'c’est-à-dire': "c'est-à-dire", 'est parti': '', 'de la neige': '',
+};
+for (const [t, l] of Object.entries(idioms)) if (idiom(t) !== l) { bad++; console.log('NG', t, '→', idiom(t), '期待', l); }
+const xs = DICT_SRC.trim().split('\n').map(l => l.split(';')).filter(f => f[1] === 'x').map(f => f[0]);
+for (const x of xs) if (idiom(x) !== x) { bad++; console.log('NG 言い回しがそのままの形で引けない', x, '→', idiom(x)); }
+console.log('言い回し', xs.length, '/ 続いた語の確認', Object.keys(idioms).length);
 const s = 'M. Milei a dit : « Non. » Le 3.5 est là. Il part demain matin.';
 assert.equal(Lang.tokenize(s).map(t => t.s).join(''), s);
 assert.equal(Lang.sentences(s).join(''), s);
@@ -34,7 +45,7 @@ const JP = /[\u3040-\u30ff\u4e00-\u9fff（）、・：]/, app = fs.readFileSync(
 const forms = DICT_SRC.trim().split('\n').flatMap(l => { const [w, p, , , x] = l.split(';'); return [w, ...(p === 'v' ? Lang.conjugate(w).map(f => f[0]) : [w + 's', w + 'e', w + 'es', ...(x ? x.split(' ') : [])])]; });
 const notes = new Set([...Object.values(Lang.POS), ...Object.values(eval('(' + app.match(/const WPOS = (\{.*?\});/)[1] + ')')), "l'", '変化形', '過去分詞', ...forms.concat("l'").flatMap(f => Lang.lookup(f).map(h => h.note))]);
 for (const n of notes) assert(!JP.test(Lang.gramEn(n)), `英語にならない説明: ${n} → ${Lang.gramEn(n)}`);
-const KEEP = new Set(['名詞', '形容詞', 'やさしい百科', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
+const KEEP = new Set(['表現', '名詞', '形容詞', 'やさしい百科', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
 const left = app.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l) && !/const WPOS/.test(l)).flatMap(l => [...l.replace(/\/\/ .*$|\/\*.*?\*\//g, '').matchAll(/(.{0,2})(['`])((?:(?!\2).)*)\2/g)].filter(m => JP.test(m[3]) && m[1] !== 'T(' && !KEEP.has(m[3])).map(m => m[3]));
 assert.deepEqual(left, [], '英語を付け忘れた文言');
 require('../topics.js').TOPICS.forEach(t => assert(t.en && !JP.test(t.en), `分野の英語名: ${t.id}`));

@@ -223,6 +223,57 @@ const Lang = (() => {
       .map(h => ({ ...h.e, note: h.exact ? '' : describe(h.tags) }));
   }
 
+  /* 続いた語 → 辞書に載っていそうな形。元の形に近い順
+     a eu lieu → avoir lieu ／ s'est rendu compte → se rendre compte ／ en raison du → en raison de */
+  const SELF = new Set(['me', 'te', 'se', 'nous', 'vous', "m'", "t'", "s'"]);
+  const TAIL = { "d'": 'de', du: 'de', des: 'de', au: 'à', aux: 'à' };
+  const SUBJECT = new Set(["j'", 'je', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles']);
+  const BETWEEN = new Set(["n'", 'ne', 'pas', 'plus', 'jamais', 'déjà', 'toujours', 'encore', 'aussi', 'également', 'souvent', 'bien', 'donc']);   // 言い回しの間に入りやすい語
+  function join(ws) {
+    return ws.map((w, i) => {
+      const next = ws[i + 1];
+      if (!next) return w;
+      if (w === 'se' || w === "s'") return /^[aeiouyhàâéèêîïôûœ]/.test(next) ? "s'" : 'se ';
+      return /'$/.test(w) ? w : w + ' ';
+    }).join('');
+  }
+  function phrase(words) {
+    // 文頭の大文字は小文字にし、途中の大文字（coup d'État）は残す
+    const ws = words.map((w, i) => i ? norm(w) : norm(w).toLowerCase()), hits = w => index.get(w) || index.get(w.toLowerCase()) || [];
+    const aux = w => hits(w).some(h => h.e.lemma === 'avoir' || h.e.lemma === 'être');
+    const pp = w => hits(w).some(h => h.e.pos === 'v' && h.tags.some(t => t[0] === 'pp'));
+    const seqs = [ws], bare = ws.filter(w => !BETWEEN.has(w));
+    if (bare.length < ws.length) seqs.push(bare);
+    if (SUBJECT.has(ws[0])) seqs.push(bare.slice(1));
+    for (const s of seqs) {                                // 複合過去・受け身の助動詞を外す（seqs は増えながら回る）
+      const i = s.findIndex((w, k) => k + 1 < s.length && aux(w) && pp(s[k + 1]));
+      if (i >= 0) seqs.push(s.filter((_, k) => k !== i));
+    }
+    const found = [];
+    seqs.forEach((s, k) => {
+      let list = [{ ws: [], n: k / 10 }];                  // n = 変えた語の数
+      s.forEach((w, i) => {
+        const base = hits(w).filter(h => !h.exact).map(h => h.e).slice(0, 2);
+        const alt = [...new Set([
+          ...base.map(e => e.lemma),
+          ...(s[0] === 'il' ? base.filter(e => e.pos === 'v').flatMap(e => conjugate(e.lemma).filter(f => f[1] === 'pr' && f[2] === 2).map(f => f[0])) : []),   // il y avait → il y a
+          ...(/..[^s]s$|..x$/.test(w) && !hits(w).some(h => h.exact) ? [w.slice(0, -1)] : []),
+          ...(i === 0 && s === ws && norm(words[0]) !== w ? [norm(words[0])] : []),
+          ...(SELF.has(w) ? ['se'] : []),
+          ...(i === s.length - 1 && TAIL[w] ? [TAIL[w]] : []),
+        ])].filter(x => x !== w);
+        list = list.flatMap(p => [{ ws: [...p.ws, w], n: p.n }, ...alt.map(a => ({ ws: [...p.ws, a], n: p.n + 1 }))]).sort((a, b) => a.n - b.n).slice(0, 60);
+      });
+      for (const p of list) {
+        const last = p.ws[p.ws.length - 1];
+        found.push(p);
+        if (last === 'de' || last === 'à') found.push({ ws: p.ws.slice(0, -1), n: p.n + 1.5 });
+        else found.push({ ws: [...p.ws, 'de'], n: p.n + 1.5 }, { ws: [...p.ws, 'à'], n: p.n + 1.5 });
+      }
+    });
+    return [...new Set(found.filter(p => p.ws.length > 1).sort((a, b) => a.n - b.n).map(p => join(p.ws)))];
+  }
+
   /* ---------- 単語分割 ---------- */
   const TOKEN = /aujourd['’]hui|quelqu['’]une?s?(?!\p{L})|(?:jusqu|lorsqu|puisqu|quoiqu|quelqu|qu|[cdjlmnst])['’](?=[\p{L}«"“])|\p{L}[\p{L}\p{M}]*(?:[-‑‐]\p{L}+)*/giu;
   const INVERT = /^(.+?)([-‑‐](?:t[-‑‐])?)(ils?|elles?|on|je|tu|nous|vous|ce|les?|la|lui|leur|moi|toi|y|en)$/i;
@@ -278,6 +329,6 @@ const Lang = (() => {
   const gramEn = s => s.replace(/([\d/]+)人称(単数|複数)/g, (_, p, n) => p.replace(/\d/g, d => ['1st', '2nd', '3rd'][d - 1]) + ' person ' + (n === '単数' ? 'singular' : 'plural'))
     .replace(/・複数/g, ' plural').replace(/（/g, ' (').replace(/）/g, ')').replace(/ ／ /g, ' / ').replace(/[・、]/g, ', ').replace(gramRe, w => GRAM[w]);
 
-  return { POS, gramEn, build, lookup, tokenize, sentences, grade, conjugate, norm, size: () => entries.length };
+  return { POS, gramEn, build, lookup, phrase, tokenize, sentences, grade, conjugate, norm, size: () => entries.length };
 })();
 if (typeof module !== 'undefined') module.exports = Lang;

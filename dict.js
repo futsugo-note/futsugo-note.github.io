@@ -1,6 +1,7 @@
 /* 内蔵辞書（自作）。1行 = 見出し語;品詞;英語;日本語[;特別な変化形]
    品詞: d限定詞 p前置詞 c接続詞 r代名詞 b副詞 a形容詞 m男性名詞 f女性名詞 M人を表す名詞(女性形も作る) v動詞 N固有名詞 x表現
-   上にある行ほど優先して表示する。変化形は lang.js が自動で作る。 */
+   上にある行ほど優先して表示する。変化形は lang.js が自動で作る。
+   2語以上の言い回し（品詞 x）は最後にまとめてある。動詞は不定形で、de・à が続くものはそれも付けて書く。 */
 const DICT_SRC = `
 être;v;be;〜である、いる
 avoir;v;have;持っている、〜がある
@@ -329,6 +330,8 @@ maternel;a;maternal, motherly;母の、母親らしい
 serre;f;greenhouse (plural also: talons);温室（複数形なら猛禽の爪も）
 serrer;v;squeeze, tighten;締める、握りしめる
 pondre;v;lay (eggs);（卵を）産む
+souvenir;v;remember (se souvenir de);覚えている、思い出す（se souvenir de）
+moquer;v;make fun of (se moquer de);からかう、ばかにする（se moquer de）
 flocon;m;flake (of snow), tuft (of wool);（雪の）ひとひら、（羊毛などの）ふさ
 rapière;f;rapier (long, thin sword);レイピア（細長い剣）
 xiphos;m;xiphos (short sword of ancient Greece);クシポス（古代ギリシャの短い剣）
@@ -2367,5 +2370,235 @@ ONU;N;UN;国連
 OTAN;N;NATO;NATO（北大西洋条約機構）
 UE;N;EU;EU（欧州連合）
 ONG;N;NGO;NGO（非政府組織）
+avoir lieu;x;take place;行われる、起こる
+avoir l'air;x;look, seem;〜のように見える
+avoir besoin de;x;need;〜を必要とする
+avoir envie de;x;want, feel like;〜したい、〜が欲しい
+avoir raison;x;be right;正しい、言うとおりである
+avoir tort;x;be wrong;間違っている
+avoir peur de;x;be afraid of;〜を怖がる
+avoir du mal à;x;have trouble (doing something);〜するのに苦労する
+avoir beau;x;however much one (does something);いくら〜しても（うまくいかない）
+avoir hâte de;x;be eager to, look forward to;早く〜したいと思う
+avoir l'habitude de;x;be used to, usually do;〜する習慣がある、〜に慣れている
+avoir l'intention de;x;intend to;〜するつもりである
+avoir le droit de;x;have the right to, be allowed to;〜する権利がある、〜してよい
+avoir affaire à;x;have to deal with;〜を相手にする
+avoir recours à;x;resort to, make use of;〜に頼る、〜という手段をとる
+avoir tendance à;x;tend to;〜する傾向がある
+avoir faim;x;be hungry;おなかがすいている
+avoir soif;x;be thirsty;のどが渇いている
+avoir honte de;x;be ashamed of;〜を恥ずかしく思う
+être en train de;x;be (doing something) right now;〜している最中である
+en train de;x;in the middle of (doing something);〜している最中の
+être au courant de;x;know about, be aware of;〜を知っている
+être d'accord;x;agree;賛成である、同じ意見である
+être à l'origine de;x;be the cause of, be behind;〜のもとになっている、〜の原因である
+être sur le point de;x;be about to;今にも〜しようとしている
+faire partie de;x;be part of, belong to;〜の一部である、〜に属する
+faire face à;x;face, cope with;〜に直面する、〜に立ち向かう
+faire l'objet de;x;be the subject of;〜の対象になる
+faire preuve de;x;show, display (a quality);（性質や態度を）示す、発揮する
+faire appel à;x;call on, turn to;〜に助けを求める、〜の力を借りる
+faire appel;x;appeal (in court);控訴する
+faire attention à;x;pay attention to, be careful of;〜に気をつける
+faire semblant de;x;pretend to;〜するふりをする
+faire état de;x;report, mention;〜を伝える、〜に言及する
+faire en sorte que;x;make sure that;〜になるようにする
+faire la une;x;make the front page;（新聞などの）一面で大きく扱われる
+faire le point;x;take stock;状況を整理する
+faire valoir;x;argue, assert;主張する、訴える
+faire savoir;x;announce, let (someone) know;知らせる
+faire confiance à;x;trust;〜を信頼する
+faire défaut;x;be lacking;欠けている、足りない
+faire peur à;x;frighten;〜を怖がらせる
+faire la queue;x;stand in line;列に並ぶ
+faire du mal à;x;hurt;〜を傷つける
+mettre en place;x;set up, put in place;設ける、実施する
+mettre en œuvre;x;implement, carry out;実行する、実施する
+mettre fin à;x;put an end to;〜を終わらせる
+mettre en cause;x;implicate, call into question;（人の）責任を問う、疑問を示す
+remettre en cause;x;call into question, challenge;（決まったことを）問い直す、疑う
+remettre en question;x;question, reconsider;問い直す、見直す
+mettre en garde;x;warn;警告する、注意を呼びかける
+mettre en avant;x;put forward, highlight;前面に出す、強調する
+mettre en lumière;x;bring to light, highlight;明らかにする
+mettre en valeur;x;show to advantage, make the most of;引き立てる、価値を生かす
+mettre en scène;x;stage, direct, depict;演出する、（作品の中で）描く
+mise en scène;x;staging, direction;演出
+mise en place;x;setting up, introduction;設置、導入
+mise en œuvre;x;implementation;実施
+mettre à jour;x;update;更新する、最新の状態にする
+mise à jour;x;update;更新
+mettre au point;x;develop, perfect;開発する、完成させる
+mettre l'accent sur;x;emphasize, stress;〜を強調する、〜に重点を置く
+se mettre à;x;start, begin to;〜し始める
+se mettre d'accord;x;come to an agreement;合意する
+prendre en charge;x;take care of, cover the cost of;引き受ける、（費用を）負担する
+prendre en compte;x;take into account;考慮に入れる
+tenir compte de;x;take into account;〜を考慮する
+prendre part à;x;take part in;〜に参加する
+prendre soin de;x;take care of;〜の世話をする、〜を大切に扱う
+prendre conscience de;x;become aware of, realize;〜に気づく、〜を自覚する
+prendre feu;x;catch fire;火がつく、燃え出す
+prendre la parole;x;speak, take the floor;発言する
+prendre sa retraite;x;retire;（定年などで）引退する
+prendre fin;x;come to an end;終わる
+se rendre compte;x;realize, notice;気づく、分かる
+rendre compte de;x;report on, give an account of;〜を報告する、〜を説明する
+rendre hommage à;x;pay tribute to;〜をたたえる、〜を追悼する
+rendre visite à;x;visit (a person);（人を）訪ねる
+donner lieu à;x;give rise to, lead to;〜を引き起こす、〜につながる
+donner naissance à;x;give birth to;〜を産む、〜を生み出す
+jouer un rôle;x;play a role;役割を果たす
+porter plainte;x;file a complaint, press charges;（警察などに）被害を訴える、告訴する
+porter atteinte à;x;undermine, harm;〜を害する、〜を侵害する
+porter sur;x;be about, concern;〜に関するものである
+tirer parti de;x;take advantage of, make the most of;〜を活用する
+entrer en vigueur;x;come into force, take effect;（法律などが）施行される
+en vigueur;x;in force, in effect;（法律などが）いま効力をもつ
+valoir la peine;x;be worth it;〜する価値がある
+laisser tomber;x;drop, give up;落とす、あきらめる
+tomber amoureux;x;fall in love;恋に落ちる
+tomber malade;x;fall ill;病気になる
+tomber en panne;x;break down;故障する
+tomber dans les pommes;x;faint, pass out;気を失う
+poser un lapin;x;stand (someone) up;待ち合わせをすっぽかす
+en vouloir à;x;be angry with, hold it against;〜を恨む、〜に腹を立てる
+en avoir assez de;x;be fed up with;〜にうんざりする
+s'en aller;x;go away, leave;立ち去る
+s'en sortir;x;get by, pull through;切り抜ける、何とかやっていく
+se passer de;x;do without;〜なしで済ませる
+se servir de;x;use;〜を使う
+se moquer de;x;make fun of, not care about;〜をからかう、〜を気にしない
+se souvenir de;x;remember;〜を覚えている、〜を思い出す
+s'attendre à;x;expect;〜を予想する
+s'occuper de;x;take care of, deal with;〜の世話をする、〜を担当する
+s'agir de;x;be about, be a matter of (il s'agit de);〜のことである、〜が問題である（il s'agit de の形で使う）
+il s'agit de;x;it is about, it is a matter of;〜のことである、〜が問題である
+il y a;x;there is, there are (before a length of time: ago);〜がある、〜がいる（時間の前なら「〜前に」）
+il faut;x;it is necessary to, one must;〜しなければならない、〜が必要である
+il vaut mieux;x;it is better to;〜するほうがよい
+il suffit de;x;it is enough to, just;〜するだけでよい
+en raison de;x;because of, due to;〜のために、〜が理由で
+à cause de;x;because of;〜のせいで
+grâce à;x;thanks to;〜のおかげで
+au lieu de;x;instead of;〜の代わりに、〜しないで
+au cours de;x;during, in the course of;〜の間に
+au sein de;x;within;〜の中で、〜の内部で
+au bord de;x;at the edge of, on the brink of;〜のほとりに、〜する寸前で
+au bout de;x;at the end of, after (a length of time);〜の端に、（時間が）〜たった後に
+au fil de;x;over the course of, as (something) goes by;〜が進むにつれて
+au fur et à mesure;x;as one goes along, gradually;進むにつれて、少しずつ
+au moins;x;at least;少なくとも
+au contraire;x;on the contrary;反対に、それどころか
+au-delà de;x;beyond;〜を越えて
+au sujet de;x;about, concerning;〜について
+au profit de;x;for the benefit of, in favour of;〜のために、〜の利益になるように
+au détriment de;x;at the expense of;〜を犠牲にして
+au nom de;x;in the name of, on behalf of;〜の名において、〜を代表して
+au large de;x;off the coast of;〜の沖に
+à partir de;x;from, starting from;〜から（始めて）
+à travers;x;through, across;〜を通して、〜を横切って
+à peine;x;hardly, only just;ほとんど〜ない、かろうじて
+à propos de;x;about;〜について
+à l'aide de;x;with the help of, using;〜を使って
+à la fois;x;at the same time, both;同時に、どちらも
+à la suite de;x;following, as a result of;〜に続いて、〜の結果
+à l'occasion de;x;on the occasion of;〜の機会に
+à l'égard de;x;towards, with regard to;〜に対して
+à l'issue de;x;at the end of;〜の終わりに
+à l'étranger;x;abroad;外国で、外国に
+à long terme;x;in the long term;長期的に
+à court terme;x;in the short term;短期的に
+à nouveau;x;again;再び
+à tout prix;x;at all costs;どうしても、何としても
+à condition de;x;provided that, on condition of;〜するという条件で
+à force de;x;by dint of, from so much (doing something);何度も〜するうちに、〜のあまり
+à mesure que;x;as (something happens);〜するにつれて
+à savoir;x;namely;すなわち
+d'abord;x;first, at first;まず、最初に
+d'ailleurs;x;besides, in fact;それに、そもそも
+d'après;x;according to;〜によれば
+d'autant plus que;x;all the more so because;〜だからなおさら
+d'une part;x;on the one hand;一方では
+d'autre part;x;on the other hand, in addition;他方では、そのうえ
+de plus en plus;x;more and more;ますます
+de moins en moins;x;less and less;だんだん〜なくなる
+de plus;x;moreover, more;そのうえ、さらに
+de nouveau;x;again;再び
+de toute façon;x;anyway, in any case;いずれにせよ
+de temps en temps;x;from time to time;ときどき
+de la part de;x;from, on the part of;〜からの、〜の側の
+tout à fait;x;completely, exactly;まったく、そのとおり
+tout à coup;x;suddenly;突然
+tout de suite;x;right away;すぐに
+tout d'abord;x;first of all;まず最初に
+tout de même;x;all the same, still;それでも、やはり
+tout le monde;x;everyone;みんな
+tout au long de;x;throughout;〜の間ずっと
+tout en;x;while (doing something);〜しながら
+quand même;x;still, all the same;それでも、やはり
+en effet;x;indeed, because;実際、というのも〜だから
+en fait;x;actually, in fact;実は、実際には
+en revanche;x;on the other hand;それに対して、反対に
+par contre;x;on the other hand, however;それに対して、反対に
+en outre;x;furthermore;そのうえ
+en même temps;x;at the same time;同時に
+en cours;x;in progress, current;進行中の
+en cours de;x;in the process of, during;〜の途中の
+en cas de;x;in case of, in the event of;〜の場合には
+en tant que;x;as (in the role of);〜として
+en dehors de;x;outside, apart from;〜の外で、〜以外に
+en dépit de;x;despite;〜にもかかわらず
+en matière de;x;in the area of, when it comes to;〜に関して
+en moyenne;x;on average;平均して
+en particulier;x;in particular;特に
+en général;x;in general, usually;一般に、ふつう
+en fonction de;x;depending on, according to;〜に応じて
+en faveur de;x;in favour of;〜に賛成して、〜のために
+en ligne;x;online;インターネットでの、オンラインの
+en plein air;x;outdoors, open-air;屋外で、屋外の
+en vertu de;x;under (a law), by virtue of;（法律など）に基づいて
+en vue de;x;with a view to;〜を目指して
+en ce qui concerne;x;as regards, concerning;〜に関しては
+par rapport à;x;compared with, in relation to;〜と比べて、〜に対して
+par exemple;x;for example;たとえば
+par conséquent;x;therefore, as a result;したがって
+par ailleurs;x;in addition, besides;そのうえ、また一方で
+par hasard;x;by chance;偶然に
+par la suite;x;later, afterwards;その後
+peu à peu;x;little by little;少しずつ
+bien sûr;x;of course;もちろん
+bien que;x;although;〜だけれども
+afin de;x;in order to;〜するために
+ainsi que;x;as well as, and also;〜も、〜と同じように
+alors que;x;while, whereas;〜なのに、〜しているときに
+tandis que;x;while, whereas;〜する一方で
+dès que;x;as soon as;〜するとすぐに
+parce que;x;because;〜だから、なぜなら
+c'est-à-dire;x;that is to say;つまり、すなわち
+y compris;x;including;〜を含めて
+n'importe qui;x;anyone;だれでも
+n'importe quoi;x;anything, nonsense;何でも、でたらめ
+n'importe quel;x;any;どんな〜でも
+n'importe où;x;anywhere;どこでも
+la plupart de;x;most of;〜の大部分
+sans doute;x;probably;おそらく（「疑いなく」ではない）
+sans cesse;x;constantly;絶えず
+sans précédent;x;unprecedented;これまでに例のない
+hors de question;x;out of the question;論外の、ありえない
+coup de main;x;a helping hand;手助け
+coup de foudre;x;love at first sight (literally: lightning strike);一目ぼれ（もとは「落雷」）
+coup d'État;x;coup (overthrow of a government);クーデター
+coup d'œil;x;glance;ちらっと見ること
+coup d'envoi;x;kick-off, start;（試合や行事の）開始
+arme blanche;x;bladed weapon;刀剣、刃物などの武器
+arme à feu;x;firearm;銃などの火器
+garde à vue;x;police custody;警察での身柄拘束
+chiffre d'affaires;x;turnover, revenue;売上高
+pomme de terre;x;potato;じゃがいも
+chemin de fer;x;railway;鉄道
+point de vue;x;point of view;見方、観点
 `;
 if (typeof module !== 'undefined') module.exports = { DICT_SRC };
