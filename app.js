@@ -736,7 +736,7 @@
     const list = [...cards].sort((a, b) => b.added - a.added), known = new Set();
     const bulk = h('button', { class: 'btn main wide', type: 'button', onclick: () => { cards = cards.filter(c => !known.has(c)); saveCards(); markSaved(); cardsDialog([...known]); } });
     const bar = h('div', { class: 'bulk', hidden: true }, bulk);
-    const check = c => h('input', { type: 'checkbox', 'aria-label': T(`${c.fr} はもう覚えた`, `I know ${c.fr}`), onchange: e => {
+    const check = c => h('input', { type: 'checkbox', 'aria-label': T(`${c.fr} を選ぶ`, `Select ${c.fr}`), onchange: e => {
       if (e.target.checked) known.add(c); else known.delete(c);
       bar.hidden = !known.size; bulk.textContent = T(`${known.size} 語を消す`, `Remove ${pl(known.size, 'word')}`);
     } });
