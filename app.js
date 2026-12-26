@@ -741,7 +741,7 @@
       bar.hidden = !known.size; bulk.textContent = T(`覚えた ${known.size} 語を消す`, `Remove ${pl(known.size, 'word')} I know`);
     } });
     const undo = removed.length > 0 && h('p', { class: 'undone', role: 'status' }, T(`${removed.length} 語を消しました。`, `Removed ${pl(removed.length, 'word')}.`), h('button', { type: 'button', onclick: () => { cards = [...cards, ...removed]; saveCards(); markSaved(); cardsDialog(); } }, T('元に戻す', 'Undo')));
-    dialog(T(`単語帳（${cards.length}語）`, `Your words (${cards.length})`), undo, list.length > 0 && h('p', { class: 'note', style: 'margin:8px 0 0' }, T('もう覚えた単語にチェックを入れると、まとめて消せます。', 'Check the words you already know to remove them together.')), ...(list.length ? list.map(c => h('div', { class: 'row' },
+    dialog(T(`単語帳（${cards.length}語）`, `Your words (${cards.length})`), undo, list.length > 0 && h('p', { class: 'note', style: 'margin:8px 0 0' }, T('チェックを入れると、まとめて消せます。', 'Check words to remove them together.')), ...(list.length ? list.map(c => h('div', { class: 'row' },
       h('label', { class: 'known' }, check(c)),
       h('div', { class: 't' }, h('strong', { lang: 'fr' }, c.fr), h('small', {}, dots([gram(c.pos), T('次の復習 ', 'next review: ') + (c.due <= Date.now() ? T('いま', 'now') : mdDate(c.due))])), two(c.en, c.ja, c.mt)),
       h('div', { class: 'side' }, h('button', { class: 'del', type: 'button', 'aria-label': T(`${c.fr} を削除`, `Delete ${c.fr}`), onclick: () => { cards = cards.filter(x => x !== c); saveCards(); markSaved(); cardsDialog(); } }, T('削除', 'Delete')),
