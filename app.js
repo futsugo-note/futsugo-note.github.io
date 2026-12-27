@@ -28,7 +28,7 @@
   const gram = s => T(s, Lang.gramEn(s));
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const dots = a => a.filter(Boolean).join(T('・', ' · '));
-  const srcName = s => T(s, { やさしい百科: 'Easy encyclopedia', 名詩: 'Classic poems', 内蔵の読み物: 'Built-in story' }[s] || s);
+  const srcName = s => T(s, { '実話（Wikipédia）': 'True story (Wikipedia)', 名詩: 'Classic poems', 内蔵の読み物: 'Built-in story' }[s] || s);
   const mdDate = t => { const d = new Date(t); return isNaN(d) ? '' : T(`${d.getMonth() + 1}月${d.getDate()}日`, d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); };
 
   /* ---------- 状態 ---------- */
@@ -59,7 +59,7 @@
   }
 
   /* 記事の HTML → 段落の配列。見出しは除き、短い段落はまとめ、長い段落は文の切れ目で分ける */
-  const SKIP = /browser doesn.t support|^(?:à )?(?:lire|voir|écouter|regarder)(?: aussi| également| la suite)?\s*[:>»]|^lire la suite|^par .{0,70}(?:agences?|afp|reuters)\s*$|^l.essentiel$|^cet article (?:est|a été) (?:re)?publié|^the post .+ appeared first|est apparu en premier sur|abonnez-vous|inscrivez-vous|newsletter/i;
+  const SKIP = /browser doesn.t support|^(?:[àa] )?(?:lire|voir|écouter|regarder)(?: aussi| également| la suite)?\s*[:>»]|^lire la suite|^par .{0,70}(?:agences?|afp|reuters)\s*$|^l.essentiel$|^cet article (?:est|a été) (?:re)?publié|^the post .+ appeared first|est apparu en premier sur|abonnez-vous|inscrivez-vous|newsletter|^(?:photo|image) (?:à la une|de couverture)/i;
   // 句読点の前は U+202F（狭い空白）。U+00A0 は Charter で2倍の幅になる
   const tidy = s => s.replace(/&(?:nbsp|#160);/g, ' ').replace(/<*https?:\/\/\S+/g, '').replace(/\(\s*[;,]?\s*\)/g, '').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1')
     .replace(/ ([:;?!»%€])/g, '\u202f$1').replace(/« /g, '«\u202f').trim();
@@ -144,24 +144,41 @@
     return older.get(key);
   }
 
-  /* やさしい百科（Vikidia）。1記事ずつ取り、末尾の参考資料は除く */
-  const wikiItem = (title, topic) => daily('w3.' + title, false, async () => {
-    const d = await get('https://fr.vikidia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&origin=*&titles=' + encodeURIComponent(title));
-    const p = d.query?.pages?.[0], lines = [];
-    for (const l of (p?.extract || '').split('\n')) {
-      if (/^==+\s*(?:voir aussi|sources?|références?|notes|liens? externes?|articles? connexes?|pour (?:compléter|aller)|bibliographie|galerie|annexes?)/i.test(l)) break;
-      if (!/^==/.test(l)) lines.push(tidy(l));
+  /* 実話（フランス語版 Wikipédia）。1記事ずつ取り、節の単位で12段落を超えるところまで読む。
+     語源や作品一覧の節は飛ばし、参考資料の節まで来たら終わる。発音や外国語のつづりだけのかっこは読むじゃまになるので外す */
+  const WEND = /^(?:voir aussi|notes?\b|sources?|références?|liens? externes?|articles? connexes?|bibliographie|médiagraphie|annexes?|pour approfondir|pour en savoir plus)/i;
+  const WSKIP = /étymologie|toponymie|dénomination|filmographie|discographie|publications|distinctions|décorations|hommages|culture populaire|dans la culture|dans la fiction|dans les arts|adaptations|palmarès|taxonomie|systématique|généalogie|galerie|^liste|^œuvres/i;
+  const WPAREN = /\s*\((?=[^()]*(?:[\u3040-\u30ff\u4e00-\u9fff\u0370-\u03ff\u1f00-\u1fff\u0400-\u04ff\u0590-\u06ff]|\/[^/()]+\/|\[[^\]()]+\]|\ben [a-zéèçï]+(?: ancien| moderne)?\s*:|prononc|litt\.|littéralement))[^()]*\)/g;
+  function wikiParas(extract, from) {
+    const secs = [[]];
+    let skip = 0;                     // 飛ばしている節の見出しの深さ
+    let wait = from && extract.includes('== ' + from);   // 冒頭のあと、from の節まで飛ばす（節の名前が変わっていたら、はじめから読む）
+    for (const l of extract.split('\n')) {
+      const m = l.match(/^(==+)\s*(.*?)\s*==+\s*$/);
+      if (!m) { if (!skip) secs[secs.length - 1].push(tidy(l.replace(WPAREN, ''))); continue; }
+      if (wait && !m[2].startsWith(from)) { skip = 9; continue; }
+      if (WEND.test(m[2])) break;
+      if (wait) { wait = false; skip = 0; }
+      if (skip && m[1].length > skip) continue;
+      skip = WSKIP.test(m[2]) ? m[1].length : 0;
+      secs.push([]);
     }
-    const paras = shape(lines).slice(0, 20);
-    return paras.length ? [{ id: 'w:' + p.title, topic: topic.id, title: p.title, source: 'やさしい百科', date: null, url: 'https://fr.vikidia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')), paras }] : [];
+    const out = [];
+    for (const x of secs) { if (out.length >= 12) break; out.push(...shape(x)); }
+    return out.slice(0, 20);
+  }
+  const taleItem = ({ page, from, title }, topic) => daily('w4.' + page, false, async () => {
+    const d = await get('https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&origin=*&titles=' + encodeURIComponent(page));
+    const p = d.query?.pages?.[0], paras = wikiParas(p?.extract || '', from);
+    return paras.length ? [{ id: 'wp:' + page, topic: topic.id, title, source: '実話（Wikipédia）', date: null, url: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')), paras }] : [];
   });
   const dayNo = () => Math.round((Date.parse(dayKey()) || 0) / DAY);
   const keyOf = a => a.url || a.id;   // 同じ記事が2つの配信元（法律と政治など）に載ることがあるので、URL で見分ける
   let seen = new Set(), batch = 0;   // いまの一覧で「ほかの記事を見る」までに出した記事と、押した回数
-  function wikiPick(t, n) {
-    const from = dayNo() * n, titles = t.wiki.map((_, i) => t.wiki[(from + i) % t.wiki.length]).filter(w => !seen.has('w?' + w)).slice(0, n);
-    titles.forEach(w => seen.add('w?' + w));
-    return titles;
+  function pickTales(t, n) {
+    const from = dayNo() * n, picked = t.tales.map((_, i) => t.tales[(from + i) % t.tales.length]).filter(x => !seen.has('w?' + x.page)).slice(0, n);
+    picked.forEach(x => seen.add('w?' + x.page));
+    return picked;
   }
   /* まだ出していない記事を n 本。足りなければ、さかのぼれる配信元は次のページも見る */
   async function take(f, t, n, force, alive) {
@@ -178,18 +195,18 @@
   /* その分野で出す記事の束（それぞれ別々に届く）と、全部そろったときの並べ方 */
   function gather(id, force, fail, alive) {
     const grab = async (f, t, n) => { try { return await take(f, t, n, force, alive); } catch { fail.push(f.name); return []; } };
-    const wiki = async (t, n) => (await Promise.all(wikiPick(t, n).map(w => wikiItem(w, t).catch(() => [])))).flat();
+    const tales = async (t, n) => (await Promise.all(pickTales(t, n).map(x => taleItem(x, t).catch(() => [])))).flat();
     if (id !== 'mix') {
       const t = TOPICS.find(x => x.id === id);
-      const order = gs => { const all = gs.flat(), full = a => a.paras.length > 2, easy = a => a.id.startsWith('w:'); return [...all.filter(a => full(a) && !easy(a)), ...all.filter(easy), ...all.filter(a => !full(a) && !easy(a))]; };
-      return { parts: [...t.feeds.map(f => grab(f, t, f.poems ? 5 : f.full ? 10 : 6)), wiki(t, 3)], order };
+      const order = gs => { const all = gs.flat(), full = a => a.paras.length > 2, tale = a => a.id.startsWith('wp:'); return [...all.filter(a => full(a) && !tale(a)), ...all.filter(tale), ...all.filter(a => !full(a) && !tale(a))]; };
+      return { parts: [...t.feeds.map(f => grab(f, t, f.poems ? 5 : f.full ? 10 : 6)), tales(t, 3)], order };
     }
-    // いろいろ: ニュース1つ＋日替わりの3分野＋百科2本を、分野が続かないように並べる（「ほかの記事を見る」で次の3分野に進む）
+    // いろいろ: ニュース1つ＋日替わりの3分野＋実話2本を、分野が続かないように並べる（「ほかの記事を見る」で次の3分野に進む）
     const on = TOPICS.filter(t => !settings.off.includes(t.id)), pool = on.length ? on : TOPICS;
     const news = pool.find(t => t.id === 'news'), rest = pool.filter(t => t !== news), n = (dayNo() + batch) * 3;
     const at = k => rest[(n + k) % rest.length];
-    const three = [...new Set([0, 1, 2].filter(() => rest.length).map(at))], easy = [...new Set([3, 4].filter(() => rest.length).map(at))];
-    const parts = [...three.map(t => grab(t.feeds[0], t, 3)), ...easy.map(t => wiki(t, 1)), ...(news ? [grab(news.feeds[0], news, 3)] : [])];
+    const three = [...new Set([0, 1, 2].filter(() => rest.length).map(at))], pair = [...new Set([3, 4].filter(() => rest.length).map(at))];
+    const parts = [...three.map(t => grab(t.feeds[0], t, 3)), ...pair.map(t => tales(t, 1)), ...(news ? [grab(news.feeds[0], news, 3)] : [])];
     return { parts, order: gs => [0, 1, 2].flatMap(i => gs.map(g => g[i]).filter(Boolean)) };
   }
   /* 届いたものから出す。先に出した記事の位置は動かさず、あとから届いた分は下に足す */
@@ -240,9 +257,9 @@
     let a;
     for (let i = 0; i < 6 && !a; i++) {
       const t = rest.splice(Math.floor(Math.random() * rest.length), 1)[0];
-      const src = anyOf([...t.feeds.filter(f => f.full), ...(t.wiki.length ? ['wiki'] : [])]);
+      const src = anyOf([...t.feeds.filter(f => f.full), ...(t.tales.length ? ['tales'] : [])]);
       try {
-        const items = src === 'wiki' ? await wikiItem(anyOf(t.wiki), t) : await fetchFeed(src, t, false, alive, src.paged ? 1 + Math.floor(Math.random() * 3) : 1);
+        const items = src === 'tales' ? await taleItem(anyOf(t.tales), t) : await fetchFeed(src, t, false, alive, src.paged ? 1 + Math.floor(Math.random() * 3) : 1);
         a = anyOf(items.filter(x => x.paras.length > 2 && !readIds.includes(x.id) && !drawn.has(x.id)));
       } catch { /* 次の分野へ */ }
       if (!alive()) return;
@@ -752,13 +769,13 @@
     const box = t => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: !settings.off.includes(t.id), onchange: e => {
       settings.off = e.target.checked ? settings.off.filter(x => x !== t.id) : [...settings.off, t.id];
       store.set('settings', settings); changed = true;
-    } }), h('span', { class: 't' }, h('strong', {}, tName(t)), h('small', {}, [...new Set(t.feeds.map(f => srcName(f.name) + (f.full ? T('（全文）', ' (full text)') : '')))].concat(t.wiki.length ? T('やさしい百科（全文）', 'Easy encyclopedia (full text)') : []).join(T('、', ', ')))));
+    } }), h('span', { class: 't' }, h('strong', {}, tName(t)), h('small', {}, [...new Set(t.feeds.map(f => srcName(f.name) + (f.full ? T('（全文）', ' (full text)') : '')))].concat(t.tales.length ? T('実話（Wikipédia）', 'True stories (Wikipedia)') : []).join(T('、', ', ')))));
     let changed = false;
     const langs = h('fieldset', { class: 'langs' }, h('legend', {}, T('表示の言語 / Language', 'Language / 表示の言語')),
       [['ja', '日本語'], ['en', 'English']].map(([id, name]) => h('button', { type: 'button', class: 'chip', lang: id, 'aria-pressed': String(settings.lang === id), onclick: () => { setLang(id); settingsDialog(); } }, name)),
       h('p', { class: 'note' }, T('訳は、どちらを選んでも英語と日本語の両方が出ます。', 'Translations are always shown in both English and Japanese.')));
     dialog(T('設定', 'Settings'), langs, h('p', { class: 'note', style: 'margin:8px 0 0' }, T('「いろいろ」に入れる分野。毎日3分野ずつ入れ替わります。', 'Topics to include in Mix. Three of them are picked each day.')), ...TOPICS.map(box),
-      h('p', { class: 'note' }, T('「やさしい百科」は、子ども向けの百科事典 Vikidia（CC BY-SA）の記事です。', 'Easy encyclopedia articles come from Vikidia, an encyclopedia for children (CC BY-SA).')),
+      h('p', { class: 'note' }, T('「実話」は、実際にあった変わった事件や人物についての、フランス語版 Wikipédia（CC BY-SA）の記事です。見出しはこのアプリで付けたもので、長い記事は途中までです。', 'True stories are articles from the French Wikipedia (CC BY-SA) about unusual events and people. The headlines were written for this app, and long articles are cut short.')),
       h('p', { class: 'note' }, T('単語の訳は内蔵辞書から出します。載っていない語だけ、フランス語版ウィクショナリー（CC BY-SA）と MyMemory の機械翻訳に問い合わせます。単語帳はこのブラウザの中だけに保存されます。', 'Word meanings come from the built-in dictionary. Words it does not have are looked up in the French Wiktionary (CC BY-SA) and with MyMemory machine translation. Your words are saved only in this browser.')),
       reportButton(() => ({ kind: '要望・不具合', art, fr: '', items: [] }), T('要望や不具合を送る', 'Send feedback or report a problem')));
     $('dlg').addEventListener('close', () => { if (changed && settings.topic === 'mix' && !art) load(); }, { once: true });
@@ -785,7 +802,7 @@
   // 古い形式の控えと、3日より前の控えを消す
   for (const k of Object.keys(localStorage)) if (/^fnews\.(?:words$|(?:feed|[fw]\d)\.)/.test(k)) {
     const d = store.get(k.slice(6))?.day;
-    if (!/^fnews\.[fw]3\./.test(k) || !d || Date.parse(d) < Date.now() - 3 * DAY) localStorage.removeItem(k);
+    if (!/^fnews\.(?:f3|w4)\./.test(k) || !d || Date.parse(d) < Date.now() - 3 * DAY) localStorage.removeItem(k);
   }
   /* 保存済みの単語の訳を、いまの辞書に合わせる（誤訳を直したとき、保存した人の単語帳にも届くように）。復習の進み具合は変えない */
   function syncCards() {
