@@ -1,14 +1,22 @@
 /* 分野と記事の取得先。feeds の先頭は「いろいろ」にも使う。
    full = 全文が読める / cors = ブラウザから直接読める（変換サービス不要）
    paged = 古い記事のページを取るときの引数名（?page=2 など）。「ほかの記事を見る」で使う。ない配信元は1ページ分だけ
-   poems = poems.js の詩（通信なし）。日替わりで順番を変える
-   実話（Wikipédia の記事）の一覧は tales.js */
+   always = 「いろいろ」に毎日入れる分野（ほかの分野は日替わり）
+   bundle = 1本が短いので、この数ずつまとめて1つの記事にする（label は題名の頭に付ける名前）
+   poems = poems.js の詩、contes = contes.js の短編（どちらも日替わりで順番を変える） */
 const CONV = 'https://theconversation.com/fr/';
 const TOPICS = [
   { id: 'news', name: '世界のニュース', en: 'World news', feeds: [
     { id: 'tv5monde', name: 'TV5MONDE Info', full: true, url: 'https://information.tv5monde.com/rss.xml' },
     { id: 'france24', name: 'France 24', url: 'https://www.france24.com/fr/rss' },
     { id: 'rfi', name: 'RFI', url: 'https://www.rfi.fr/fr/rss' }] },
+  { id: 'rire', name: '笑える話', en: 'Funny stories', always: true, feeds: [
+    { id: 'vdm', name: 'Vie de merde', full: true, paged: 'page', bundle: 10, label: 'Vie de merde', url: 'https://www.viedemerde.fr/rss' },
+    { id: 'gorafi', name: 'Le Gorafi', full: true, paged: 'paged', url: 'https://www.legorafi.fr/category/france/societe/feed/' }] },
+  { id: 'contes', name: '短編小説', en: 'Short stories', always: true, feeds: [
+    { id: 'contes', name: 'Wikisource', full: true, paged: 'n', contes: true }] },
+  { id: 'histoire', name: '歴史の実話', en: 'True stories from history', always: true, feeds: [
+    { id: 'curieuses', name: 'Curieuses Histoires', full: true, paged: 'paged', url: 'https://www.curieuseshistoires.net/feed/' }] },
   { id: 'culture', name: '文化・映画・本', en: 'Culture, film & books', feeds: [
     { id: 'conv-arts', name: 'The Conversation', full: true, paged: 'page', url: CONV + 'arts/articles.atom' },
     { id: 'rfi-culture', name: 'RFI Culture', url: 'https://www.rfi.fr/fr/culture/rss' },
@@ -48,5 +56,5 @@ const TOPICS = [
     { id: 'conv-sport', name: 'The Conversation', full: true, paged: 'page', url: 'https://theconversation.com/topics/sport-20624/articles.atom' },
     { id: 'rfi-sports', name: 'RFI Sports', url: 'https://www.rfi.fr/fr/sports/rss' },
     { id: 'monde-sport', name: 'Le Monde Sport', url: 'https://www.lemonde.fr/sport/rss_full.xml' }] },
-].map(t => ({ ...t, tales: (typeof module !== 'undefined' ? require('./tales.js').TALES : TALES)[t.id] || [] }));
+];
 if (typeof module !== 'undefined') module.exports = { TOPICS };

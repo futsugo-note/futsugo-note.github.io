@@ -2370,6 +2370,361 @@ ONU;N;UN;国連
 OTAN;N;NATO;NATO（北大西洋条約機構）
 UE;N;EU;EU（欧州連合）
 ONG;N;NGO;NGO（非政府組織）
+monsieur;m;Mr., sir, gentleman;〜氏、男の人、（呼びかけ）;messieurs
+madame;f;Mrs., madam;〜夫人、（女性への呼びかけ）;mesdames
+maître;m;master, teacher, owner;主人、先生、（弁護士などの敬称）
+maîtresse;f;mistress, teacher, lover;女主人、女の先生、愛人
+maman;f;mum, mom;ママ、お母さん
+papa;m;dad;パパ、お父さん
+oncle;m;uncle;おじ
+tante;f;aunt;おば
+neveu;m;nephew;おい;neveux
+nièce;f;niece;めい
+cousin;M;cousin;いとこ
+grand-mère;f;grandmother;祖母;grands-mères grand-mères
+grand-père;m;grandfather;祖父;grands-pères
+belle-mère;f;mother-in-law, stepmother;義理の母、継母;belles-mères
+beau-père;m;father-in-law, stepfather;義理の父、継父;beaux-pères
+belle-sœur;f;sister-in-law;義理の姉妹;belles-sœurs
+beau-frère;m;brother-in-law;義理の兄弟;beaux-frères
+beaux-parents;m;parents-in-law;義理の両親
+petite-fille;f;granddaughter;孫娘;petites-filles
+petit-fils;m;grandson;孫息子;petits-fils
+parrain;m;godfather, sponsor;名付け親、後援者
+copain;m;friend, boyfriend;友だち、彼氏;copains
+copine;f;friend, girlfriend;友だち、彼女
+mec;m;guy, bloke;男、やつ（くだけた言い方）
+pote;m;mate, buddy;仲間、友だち（くだけた言い方）
+camarade;m;friend, comrade;仲間、級友
+compagnon;m;partner, companion;パートナー、連れ
+boulot;m;job, work;仕事（くだけた言い方）
+appart;m;flat, apartment;アパート（くだけた言い方）
+prof;m;teacher;先生（くだけた言い方）
+psy;m;shrink, therapist;精神科医、心理カウンセラー（くだけた言い方）
+con;a;stupid, idiot;ばかな、ばか（乱暴な言い方）;conne conne cons connes
+marre;b;(en avoir marre) be fed up;（en avoir marre で）うんざりする
+ex;m;ex, former partner;元恋人、元夫・元妻
+dame;f;lady, woman;婦人、女の人
+demoiselle;f;young lady;若い女性、お嬢さん
+bonhomme;m;fellow, man;男、おじさん
+paysan;M;peasant, farmer;農民;paysanne paysannes
+bourgeois;M;middle-class person;中産階級の人、市民
+marchand;M;merchant, shopkeeper;商人
+vendeur;m;salesperson, seller;店員、売り手;vendeuse vendeuses
+notaire;m;notary;公証人
+curé;m;parish priest;（村の）司祭
+abbé;m;priest, abbot;神父、修道院長
+prieur;m;prior (of a monastery);修道院長
+cocher;m;coachman;御者
+valet;m;manservant, farmhand;召使い、下男
+domestique;m;servant;使用人
+nourrice;f;wet nurse, childminder;乳母、子守
+concierge;m;caretaker, concierge;管理人、門番
+jardinier;M;gardener;庭師
+bijoutier;M;jeweller;宝石商
+docteur;m;doctor;医者、博士
+infirmier;M;nurse;看護師
+officier;m;officer;将校、士官
+capitaine;m;captain;船長、大尉
+colonel;m;colonel;大佐
+lieutenant;m;lieutenant;中尉
+commandant;m;commander, major;司令官、少佐
+brigadier;m;corporal, sergeant;（騎兵の）伍長、班長
+prisonnier;M;prisoner;捕虜、囚人
+voyageur;m;traveller, passenger;旅行者、乗客;voyageuse voyageuses
+conducteur;m;driver;運転手;conductrice conductrices
+bête;f;animal, beast;動物、獣
+bête;a;stupid, silly;ばかな
+loup;m;wolf;狼
+chèvre;f;goat;ヤギ
+mule;f;mule;ラバ
+âne;m;donkey;ロバ
+cheval;m;horse;馬
+cochon;m;pig;豚
+veau;m;calf, veal;子牛、子牛の肉
+lapin;m;rabbit;ウサギ
+canard;m;duck;カモ、アヒル
+queue;f;tail, queue;しっぽ、行列
+gueule;f;mouth (of an animal), face;（動物の）口、（くだけて）顔
+aile;f;wing;翼、羽
+cheveu;m;hair;髪の毛;cheveux
+dent;f;tooth;歯
+lèvre;f;lip;唇
+cou;m;neck;首
+gorge;f;throat;のど
+épaule;f;shoulder;肩
+poitrine;f;chest, breast;胸
+ventre;m;belly, stomach;腹
+estomac;m;stomach;胃
+genou;m;knee;ひざ;genoux
+jambe;f;leg;脚
+ongle;m;nail (finger, toe);爪
+barbe;f;beard;ひげ
+crâne;m;skull;頭蓋骨
+cervelle;f;brain(s);脳みそ
+chair;f;flesh;肉、肌
+os;m;bone;骨
+front;m;forehead, front;額、戦線
+larme;f;tear;涙
+sueur;f;sweat;汗
+souffle;m;breath, blast;息、ひと吹き
+âme;f;soul;魂
+cri;m;cry, shout;叫び声
+sourire;m;smile;微笑み
+sourire;v;smile;微笑む
+baiser;m;kiss;キス
+frisson;m;shiver;身震い
+sursaut;m;start, jump;（驚いて）びくっとすること
+épouvante;f;terror;激しい恐怖
+terreur;f;terror;恐怖
+angoisse;f;anguish, anxiety;不安、苦悩
+désespoir;m;despair;絶望
+chagrin;m;sorrow;悲しみ
+honte;f;shame;恥
+fureur;f;fury;激しい怒り
+stupeur;f;astonishment;茫然、驚き
+étonnement;m;surprise;驚き
+pitié;f;pity;哀れみ
+folie;f;madness;狂気
+passion;f;passion;情熱
+courage;m;courage;勇気
+honneur;m;honour;名誉
+malheur;m;misfortune;不幸
+misère;f;poverty, misery;貧困、悲惨
+beauté;f;beauty;美しさ
+gaieté;f;cheerfulness;陽気さ
+fatigue;f;tiredness;疲れ
+faim;f;hunger;空腹
+soif;f;thirst;のどの渇き
+hasard;m;chance;偶然
+aventure;f;adventure, affair;冒険、出来事
+mystère;m;mystery;謎
+miracle;m;miracle;奇跡
+secret;m;secret;秘密
+secret;a;secret;秘密の;secrète secrets secrètes
+allure;f;look, pace;様子、速さ
+ombre;f;shadow, shade;影、日陰
+lueur;f;glimmer;かすかな光
+fumée;f;smoke;煙
+poussière;f;dust;ほこり
+vapeur;f;steam;蒸気
+flamme;f;flame;炎
+nuage;m;cloud;雲
+herbe;f;grass;草
+rivière;f;river;川
+plaine;f;plain;平野
+rive;f;bank, shore;岸
+plage;f;beach;浜辺
+blé;m;wheat;小麦
+paille;f;straw;わら
+vigne;f;vine, vineyard;ブドウの木、ブドウ畑
+moulin;m;mill;風車、水車、製粉所
+écurie;f;stable;馬小屋
+couvent;m;convent;修道院
+cimetière;m;cemetery;墓地
+pont;m;bridge, deck;橋、甲板
+boutique;f;shop;店
+salon;m;living room, lounge;客間、居間
+logis;m;home, dwelling;住まい
+coin;m;corner;隅、角
+cheminée;f;fireplace, chimney;暖炉、煙突
+fauteuil;m;armchair;ひじ掛け椅子
+canapé;m;sofa;ソファー
+chaise;f;chair;いす
+matelas;m;mattress;マットレス
+meuble;m;piece of furniture;家具
+placard;m;cupboard;戸棚
+rideau;m;curtain;カーテン;rideaux
+panier;m;basket;かご
+douche;f;shower;シャワー
+bain;m;bath;風呂
+toilette;f;washing, outfit;身支度、装い
+toilettes;f;toilet, lavatory;トイレ
+vaisselle;f;dishes;食器（faire la vaisselle = 皿洗いをする）
+linge;m;laundry, linen;洗濯物、布類
+congélateur;m;freezer;冷凍庫
+poche;f;pocket;ポケット
+portefeuille;m;wallet;財布
+mouchoir;m;handkerchief;ハンカチ
+chapeau;m;hat;帽子;chapeaux
+chemise;f;shirt;シャツ
+pantalon;m;trousers;ズボン
+veste;f;jacket;上着
+pull;m;jumper, sweater;セーター
+culotte;f;knickers, breeches;パンツ、（昔の）半ズボン
+soie;f;silk;絹
+bijou;m;jewel;宝石、アクセサリー;bijoux
+collier;m;necklace, collar;首飾り、首輪
+canne;f;cane, stick;杖
+clef;f;key;鍵
+couteau;m;knife;ナイフ;couteaux
+corde;f;rope;縄
+ficelle;f;string;ひも
+filet;m;net, fillet;網、切り身
+fusil;m;rifle;銃
+pistolet;m;pistol;ピストル
+canon;m;cannon;大砲
+casque;m;helmet;ヘルメット、かぶと
+tambour;m;drum;太鼓
+cloche;f;bell;鐘
+croix;f;cross;十字架
+cercueil;m;coffin;棺
+cadavre;m;corpse;死体
+paquet;m;package, packet;包み、箱
+colis;m;parcel;小包
+tas;m;pile, heap;山積み
+goutte;f;drop;しずく
+morceau;m;piece;一切れ、かけら;morceaux
+soupe;f;soup;スープ
+tarte;f;tart, pie;タルト
+dîner;m;dinner;夕食
+déjeuner;m;lunch;昼食
+déjeuner;v;have lunch;昼食をとる
+dîner;v;have dinner;夕食をとる
+pêche;f;fishing;釣り、漁業
+pêche;f;peach;桃
+bal;m;ball (dance);舞踏会
+noce;f;wedding;結婚式、婚礼
+divorce;m;divorce;離婚
+sou;m;sou (old coin), penny;（昔の）小銭、お金
+franc;m;franc;フラン（昔の通貨）
+franc;a;frank;率直な;franche francs franches
+lieue;f;league (about 4 km);（昔の距離の単位）約4キロ
+moto;f;motorbike;バイク
+retard;m;delay, lateness;遅れ、遅刻
+trajet;m;journey;道のり
+ordonnance;f;prescription, order;処方箋、命令
+grippe;f;flu;インフルエンザ
+toux;f;cough;せき
+stage;m;internship, training;研修、インターン
+intérim;m;temping, interim;派遣の仕事、代理期間
+caisse;f;checkout, box, fund;レジ、箱、金庫
+malaise;m;unease, fainting;気まずさ、めまい
+mienne;r;mine;私のもの
+mien;r;mine;私のもの;miens miennes
+moi-même;r;myself;私自身
+fou;a;mad, crazy;気の狂った、ばかげた;folle fol fous folles
+joli;a;pretty;きれいな、かわいい
+terrible;a;terrible;恐ろしい、ひどい
+horrible;a;horrible;ひどく恐ろしい
+épouvantable;a;dreadful;ぞっとするような
+affreux;a;awful;ひどい、醜い;affreuse affreuses
+atroce;a;atrocious;残酷な、ひどい
+étrange;a;strange;奇妙な
+singulier;a;singular, odd;奇妙な、独特の;singulière singuliers singulières
+mystérieux;a;mysterious;謎めいた;mystérieuse mystérieuses
+malheureux;a;unhappy, unfortunate;不幸な、かわいそうな;malheureuse malheureuses
+misérable;a;miserable, wretched;みじめな
+joyeux;a;joyful;陽気な;joyeuse joyeuses
+honteux;a;ashamed, shameful;恥ずかしい;honteuse honteuses
+furieux;a;furious;激怒した;furieuse furieuses
+amoureux;a;in love;恋をしている;amoureuse amoureuses
+jaloux;a;jealous;嫉妬深い;jalouse jalouses
+content;a;pleased, happy;満足した、うれしい
+inquiet;a;worried;心配な;inquiète inquiets inquiètes
+tranquille;a;quiet, calm;静かな、落ち着いた
+immobile;a;motionless;動かない
+maigre;a;thin;やせた
+pâle;a;pale;青白い
+blond;a;blond;金髪の
+sale;a;dirty;汚い
+sombre;a;dark, gloomy;暗い
+morne;a;dreary;陰気な
+brave;a;brave, good;勇敢な、善良な
+honnête;a;honest;正直な
+malin;a;clever, sly;抜け目のない;maligne malins malignes
+drôle;a;funny;面白い、変な
+chic;a;stylish, nice;しゃれた、親切な
+parfait;a;perfect;完璧な
+magnifique;a;magnificent;素晴らしい
+pareil;a;similar, such;同じような、そのような;pareille pareils pareilles
+moindre;a;least, lesser;より少ない、（le moindre で）最も小さい
+ému;a;moved, touched;感動した
+éperdu;a;frantic, distraught;取り乱した
+effaré;a;alarmed, bewildered;うろたえた
+assis;a;sitting;座っている;assise assises
+gênant;a;embarrassing, awkward;気まずい、迷惑な
+détestable;a;detestable;嫌な、最悪の
+soudain;b;suddenly;突然
+brusquement;b;abruptly;急に
+aussitôt;b;immediately;すぐに
+lentement;b;slowly;ゆっくり
+doucement;b;gently, slowly;そっと、ゆっくり
+vivement;b;briskly, strongly;素早く、強く
+tranquillement;b;quietly, calmly;静かに、落ち着いて
+éperdument;b;madly;夢中で
+follement;b;madly;ひどく、熱狂的に
+parfaitement;b;perfectly;完全に
+absolument;b;absolutely;絶対に
+certainement;b;certainly;きっと
+certes;b;certainly, admittedly;確かに
+évidemment;b;obviously;もちろん
+apparemment;b;apparently;どうやら
+sérieusement;b;seriously;真剣に
+constamment;b;constantly;絶えず
+guère;b;(ne…) hardly;ほとんど〜ない
+sinon;b;otherwise;そうでなければ
+quelquefois;b;sometimes;時々
+tantôt;b;sometimes… sometimes;あるときは〜またあるときは
+dedans;b;inside;中に
+là-bas;b;over there;あそこに
+là-haut;b;up there;あの上に
+au-dessus;b;above;上に
+par-dessus;b;over;〜の上を越えて
+bonjour;m;hello, good morning;こんにちは
+midi;m;noon;正午
+minuit;m;midnight;真夜中
+quarante;d;forty;40
+cinquante;d;fifty;50
+soixante;d;sixty;60
+dix-huit;d;eighteen;18
+camp;m;camp, side;収容所、陣営
+pilote;m;pilot, driver;操縦士、（レースの）運転手
+paquebot;m;liner;（大型の）客船
+sous-marin;m;submarine;潜水艦;sous-marins
+équipage;m;crew;乗組員
+obus;m;shell (artillery);砲弾
+tranchée;f;trench;塹壕
+trône;m;throne;王座
+souverain;m;sovereign;君主
+héritier;M;heir;相続人、後継者
+savant;m;scholar, scientist;学者
+témoignage;m;testimony, account;証言、体験談
+enquêteur;m;investigator;捜査官;enquêtrice
+foule;f;crowd;群衆
+loterie;f;lottery;宝くじ
+poison;m;poison;毒
+aventurier;M;adventurer;冒険家
+crier;v;shout, cry out;叫ぶ
+écrier;v;(s’écrier) exclaim;（s’écrier で）叫ぶ
+apercevoir;v;notice, catch sight of;見かける、気づく
+balbutier;v;stammer;口ごもる
+murmurer;v;murmur;つぶやく
+hurler;v;scream, howl;わめく、吠える
+songer;v;think, dream;考える、思いにふける
+saisir;v;seize, grasp;つかむ
+embrasser;v;kiss;キスする、抱きしめる
+trembler;v;tremble;震える
+remuer;v;move, stir;動かす、かき混ぜる
+sonner;v;ring;鳴る、鳴らす
+chasser;v;hunt, drive away;狩る、追い払う
+coucher;v;put to bed, sleep;寝かせる、寝る
+couper;v;cut;切る
+laver;v;wash;洗う
+bouger;v;move;動く
+vomir;v;throw up;吐く
+avouer;v;confess, admit;白状する、認める
+confier;v;entrust, confide;任せる、打ち明ける
+insister;v;insist;強く言う、しつこくする
+assister;v;attend, help;出席する、助ける
+enfuir;v;(s’enfuir) run away;（s’enfuir で）逃げる
+troubler;v;disturb;乱す、動揺させる
+interrompre;v;interrupt;中断する
+effondrer;v;(s’effondrer) collapse;（s’effondrer で）崩れる
+plonger;v;dive, plunge;飛び込む、沈める
+surveiller;v;watch over;見張る
+coller;v;stick, glue;貼る
+exclamer;v;(s’exclamer) exclaim;（s’exclamer で）叫ぶ
 avoir lieu;x;take place;行われる、起こる
 avoir l'air;x;look, seem;〜のように見える
 avoir besoin de;x;need;〜を必要とする

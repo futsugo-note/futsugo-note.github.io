@@ -6,6 +6,7 @@ Lang.build(DICT_SRC);
 const first = w => { const h = Lang.lookup(w)[0]; return h ? h.lemma : null; };
 const cases = {
   pic: 'pic', pics: 'pic', moules: 'moule', loue: 'louer', voiles: 'voile', poêle: 'poêle', mouillettes: 'mouillette', cornées: 'cornée', cornés: 'corné', issus: 'issu', maternels: 'maternel', serrent: 'serrer', pondent: 'pondre', pondu: 'pondre', imposante: 'imposant', Flocons: 'flocon', blanche: 'blanc', rapières: 'rapière', xiphos: 'xiphos', valables: 'valable', coquilles: 'coquille',
+  eût: 'avoir', fût: 'être', fis: 'faire', fus: 'être', vînt: 'venir', allât: 'aller', allai: 'aller', vîmes: 'voir', aperçut: 'apercevoir', aperçus: 'apercevoir', cria: 'crier', saisit: 'saisir', enfuit: 'enfuir', interrompit: 'interrompre', souriait: 'sourire', sous: 'sous', chevaux: 'cheval', folle: 'fou', bijoux: 'bijou', malins: 'malin', copine: 'copine', assise: 'assis', finis: 'finir', vis: 'vivre', suis: 'être', dis: 'dire',
   aideraient: 'aider', affaibli: 'affaiblir', est: 'être', a: 'avoir', suis: 'être', été: 'être', fait: 'faire', prendraient: 'prendre',
   appelle: 'appeler', rejette: 'rejeter', achètent: 'acheter', mènera: 'mener', espère: 'espérer', protègent: 'protéger', célébrée: 'célébrer',
   menaçait: 'menacer', annonça: 'annoncer', engageons: 'engager', envoie: 'envoyer', enverra: 'envoyer', paie: 'payer', reçu: 'recevoir',
@@ -45,15 +46,16 @@ const JP = /[\u3040-\u30ff\u4e00-\u9fff（）、・：]/, app = fs.readFileSync(
 const forms = DICT_SRC.trim().split('\n').flatMap(l => { const [w, p, , , x] = l.split(';'); return [w, ...(p === 'v' ? Lang.conjugate(w).map(f => f[0]) : [w + 's', w + 'e', w + 'es', ...(x ? x.split(' ') : [])])]; });
 const notes = new Set([...Object.values(Lang.POS), ...Object.values(eval('(' + app.match(/const WPOS = (\{.*?\});/)[1] + ')')), "l'", '変化形', '過去分詞', ...forms.concat("l'").flatMap(f => Lang.lookup(f).map(h => h.note))]);
 for (const n of notes) assert(!JP.test(Lang.gramEn(n)), `英語にならない説明: ${n} → ${Lang.gramEn(n)}`);
-const KEEP = new Set(['表現', '名詞', '形容詞', '実話（Wikipédia）', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
+const KEEP = new Set(['表現', '名詞', '形容詞', '自分で追加', '内蔵の読み物', '動詞', '変化形', '過去分詞', '単語', '段落', '要望・不具合', '機械翻訳', '内蔵辞書', 'ウィクショナリー', '英語の訳', '日本語の訳', '品詞・もとの形', '日本語', '、', ' ／ ', 'Language / 表示の言語', '${x.lemma}（${x.pos}）', '${about.art.title}（${about.art.source}）']);   // 保存や報告に使う値と、言語名
 const left = app.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l) && !/const WPOS/.test(l)).flatMap(l => [...l.replace(/\/\/ .*$|\/\*.*?\*\//g, '').matchAll(/(.{0,2})(['`])((?:(?!\2).)*)\2/g)].filter(m => JP.test(m[3]) && m[1] !== 'T(' && !KEEP.has(m[3])).map(m => m[3]));
 assert.deepEqual(left, [], '英語を付け忘れた文言');
 require('../topics.js').TOPICS.forEach(t => assert(t.en && !JP.test(t.en), `分野の英語名: ${t.id}`));
-// 実話の一覧: 形式と重複（記事が実在するかはここでは見ない）
-const tales = Object.entries(require('../tales.js').TALES).flatMap(([id, a]) => { assert(require('../topics.js').TOPICS.some(t => t.id === id), `実話の分野: ${id}`); return a; });
-for (const x of tales) assert(x.page && x.title && !/[=']/.test(x.title), `実話の行: ${x.page}=${x.title}`);
-assert.equal(new Set(tales.map(x => x.page)).size, tales.length, '実話の重複');
-console.log('実話', tales.length, '本');
+// 短編の一覧: 形式と重複（本文が最後まで取れるかはここでは見ない）
+const { CONTES } = require('../contes.js');
+for (const x of CONTES) assert(x.page && x.author && / — ./.test(x.title) && !/undefined|[=']/.test(x.title), `短編の行: ${x.page} ${x.title}`);
+assert.equal(new Set(CONTES.map(x => x.page)).size, CONTES.length, '短編の重複');
+assert(CONTES.length % 7, '短編の数が7の倍数だと、日替わりで同じ作品ばかりになる（app.js の contes()）');
+console.log('短編', CONTES.length, '編');
 console.log('英語の説明', notes.size, '種類 OK:', Lang.gramEn(Lang.lookup('donne')[0].note));
 console.log(Lang.lookup('aideraient')[0].note, '|', Lang.lookup('donne')[0].note, '|', Lang.lookup('nationales')[0].note);
 if (process.argv[2]) {

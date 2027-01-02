@@ -60,7 +60,7 @@ const Lang = (() => {
     'traire': 'trais trais trait trayons trayez traient|trair|trait|trai|-,-',
   };
   const DOUBLE = new Set(['appeler', 'rappeler', 'jeter', 'rejeter', 'projeter', 'renouveler']);
-  const T = { pr: '直説法現在', im: '半過去', fu: '単純未来', co: '条件法現在', su: '接続法現在', ps: '単純過去', pp: '過去分詞', ap: '現在分詞' };
+  const T = { pr: '直説法現在', im: '半過去', fu: '単純未来', co: '条件法現在', su: '接続法現在', ps: '単純過去', si: '接続法半過去', pp: '過去分詞', ap: '現在分詞' };
   const P6 = [0, 1, 2, 3, 4, 5];
   const E = {
     im: ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'],
@@ -133,6 +133,12 @@ const Lang = (() => {
       add(b + 'es', 'pp', '女性形・複数');
       if (!/s$/.test(b)) add(b + 's', 'pp', '複数形');
     }
+    // 小説でよく出る形: 単純過去の je・nous・vous（fis, fîmes）と、接続法半過去の il・ils（eût, allât）
+    if (/a$/.test(ps[0])) { const b = ps[0].slice(0, -1); add(b + 'ai', 'ps', 0); add(b + 'âmes', 'ps', 3); add(b + 'âtes', 'ps', 4); add(b + 'ât', 'si', 2); add(b + 'assent', 'si', 5); }
+    else if (/[iu]n?t$/.test(ps[0])) {
+      const b = ps[0].slice(0, -1), hat = b.replace(/[iu](?=n?$)/, c => c === 'i' ? 'î' : 'û');
+      add(b + 's', 'ps', 0); add(b + 's', 'ps', 1); add(hat + 'mes', 'ps', 3); add(hat + 'tes', 'ps', 4); add(hat + 't', 'si', 2); add(b + 'ssent', 'si', 5);
+    }
     return out;
   }
 
@@ -192,7 +198,9 @@ const Lang = (() => {
       if (pos === 'v') conjugate(lemma).forEach(([f, t, p]) => put(f, { e, exact: false, tags: [[t, p]] }));
       else inflect(e).forEach(([f, l]) => put(f, { e, exact: false, tags: [l] }));
     });
-    for (const list of index.values()) list.sort((a, b) => a.e.i - b.e.i);
+    // 文語だけの形は、ほかの語のふつうの形より後ろに置く（je vis = vivre の現在形が先、voir の単純過去が後）
+    const bookish = h => !h.exact && h.tags.length > 0 && h.tags.every(t => t[0] === 'si' || (t[0] === 'ps' && t[1] !== 2 && t[1] !== 5)) ? 1 : 0;
+    for (const list of index.values()) list.sort((a, b) => bookish(a) - bookish(b) || a.e.i - b.e.i);
   }
 
   function describe(tags) {
@@ -323,7 +331,7 @@ const Lang = (() => {
 
   /* 品詞名・活用の説明（日本語）を英語にする */
   const GRAM = { 限定詞: 'determiner', 前置詞: 'preposition', 接続詞: 'conjunction', 代名詞: 'pronoun', 副詞: 'adverb', 形容詞: 'adjective', 男性名詞: 'masculine noun', 女性名詞: 'feminine noun', 固有名詞: 'proper noun', 名詞: 'noun', 動詞: 'verb', 間投詞: 'interjection', 表現: 'expression',
-    直説法現在: 'present', 半過去: 'imperfect', 単純未来: 'future', 条件法現在: 'conditional', 接続法現在: 'subjunctive', 単純過去: 'simple past', 過去分詞: 'past participle', 現在分詞: 'present participle',
+    直説法現在: 'present', 半過去: 'imperfect', 単純未来: 'future', 条件法現在: 'conditional', 接続法現在: 'subjunctive', 単純過去: 'simple past', 接続法半過去: 'imperfect subjunctive', 過去分詞: 'past participle', 現在分詞: 'present participle',
     女性形: 'feminine', 男性形: 'masculine', 複数形: 'plural', 変化形: 'inflected form', 母音の前の省略形: 'shortened form before a vowel' };
   const gramRe = new RegExp(Object.keys(GRAM).sort((a, b) => b.length - a.length).join('|'), 'g');
   const gramEn = s => s.replace(/([\d/]+)人称(単数|複数)/g, (_, p, n) => p.replace(/\d/g, d => ['1st', '2nd', '3rd'][d - 1]) + ' person ' + (n === '単数' ? 'singular' : 'plural'))

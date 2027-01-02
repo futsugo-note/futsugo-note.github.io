@@ -187,3 +187,13 @@ label.row strong{font:600 15px/1.6 var(--sans)}
 .bulk{position:sticky;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);margin:0 -20px -22px;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
 .undone{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue-weak);border-radius:8px;padding:4px 12px;margin:8px 0 0;font-size:14px}
 .undone button{color:var(--blue);font-weight:600;min-height:40px;white-space:nowrap}
+
+/* 自分で追加: リンクを貼る欄 */
+.adder{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px 12px;margin-bottom:16px}
+.adder label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.adder .line{display:flex;gap:10px}
+.adder input{flex:1;min-width:0;height:48px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.adder p{margin:10px 0 0}
+.adder .said{font-size:14px;overflow-wrap:anywhere}
+.adder .said .rep{color:var(--blue)}
+@media (max-width:560px){.adder{padding:14px 16px 10px}}
