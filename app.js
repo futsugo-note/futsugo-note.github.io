@@ -95,15 +95,15 @@
   /* 変換サービス（rss2json）。続けざまに頼むと 429 で断られるので、1つずつ間をあけて頼む。
      待っている間に別の分野へ移ったら（alive が false）、頼まずにやめる */
   let turn = Promise.resolve();
+  let busyUntil = 0;   // 断られたら10分間は頼まず、待たずに中継サービスへ切り替える
   function viaConverter(url, alive) {
     const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url);
     const job = turn.then(async () => {
-      for (let i = 0; ; i++) {
-        if (!alive()) throw new Error('stale');
-        try { return await get(u); } catch (e) { if (i === 2 || !/429/.test(e.message)) throw e; await sleep(2500 * (i + 1)); }
-      }
+      if (!alive()) throw new Error('stale');
+      if (Date.now() < busyUntil) throw new Error('busy');
+      try { return await get(u); } catch (e) { if (/429/.test(e.message)) busyUntil = Date.now() + 600000; throw e; }
     });
-    turn = job.then(() => sleep(900), e => e.message === 'stale' ? null : sleep(900));
+    turn = job.then(() => sleep(900), e => /^(stale|busy)$/.test(e.message) ? null : sleep(900));
     return job.then(d => {
       if (d.status !== 'ok') throw new Error(d.message || 'rss2json');
       return d.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z'), html: (i.content || '').length > (i.description || '').length ? i.content : i.description }));
@@ -131,7 +131,7 @@
     if (f.cors) return direct(f.url, n);
     if (LOCAL_HOST) try { return await direct('feed?url=' + encodeURIComponent(f.url), n); } catch { /* 変換サービスへ */ }
     try { return await viaConverter(f.url, alive); }
-    catch (e) { if (e.message === 'stale' || !f.full) throw e; return parseFeed(await relay(f.url), n); }
+    catch (e) { if (e.message === 'stale' || !alive()) throw e; return parseFeed(await relay(f.url), n); }
   }
   /* 1日1回だけ取りに行き、失敗したら前に取れたものを使う */
   async function daily(key, force, load) {
